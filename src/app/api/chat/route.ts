@@ -84,7 +84,7 @@ export async function POST(req: Request) {
       model: openrouter(CHAT_MODEL),
       system: systemPrompt,
       messages: modelMessages,
-      maxTokens: 1024,
+      maxOutputTokens: 1024,
     });
 
     return result.toUIMessageStreamResponse();
