@@ -1,7 +1,17 @@
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
-import { redirect, isRedirectError } from "next/navigation";
+import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { DashboardSidebar } from "@/Components/DashboardSidebar";
+
+function isRedirectError(err: unknown): boolean {
+  return (
+    typeof err === "object" &&
+    err !== null &&
+    "digest" in err &&
+    typeof (err as { digest?: string }).digest === "string" &&
+    (err as { digest: string }).digest.startsWith("NEXT_REDIRECT")
+  );
+}
 
 export default async function DashboardLayout({
   children,
