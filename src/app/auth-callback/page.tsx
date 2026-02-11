@@ -1,46 +1,35 @@
-"use client"
+import { redirect } from "next/navigation"
+import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server"
+import { db } from "@/db"
 
-import { useEffect } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
-import { trpc } from "../_trpc/clients"
-import { Loader2 } from "lucide-react"
+type Props = { searchParams: Promise<{ origin?: string }> }
 
-const Page = () => {
-    const router = useRouter()
-    const searchParams = useSearchParams()
-    const origin = searchParams.get('origin')
+export default async function AuthCallbackPage({ searchParams }: Props) {
+    const { getUser } = await getKindeServerSession()
+    const user = await getUser()
 
-    const { data, isSuccess, isError, error } = trpc.authCallback.useQuery(undefined, {
-        retry: true,
-        retryDelay: 500,
-    })
+    if (!user || !user.id || !user.email) {
+        redirect("/sign-in")
+    }
 
-    useEffect(() => {
-        if (isSuccess && data?.success) {
-            const target = origin ? `/${origin}` : '/dashboard'
-            router.replace(target)
-        } else if (isError && error?.data?.code === 'UNAUTHORIZED') {
-            router.replace('/sign-in')
+    try {
+        const dbUser = await db.user.findFirst({
+            where: { id: user.id },
+        })
+        if (!dbUser) {
+            await db.user.create({
+                data: {
+                    id: user.id,
+                    email: user.email,
+                },
+            })
         }
-    }, [isSuccess, isError, data?.success, error?.data?.code, origin, router])
-
-    if (isSuccess && data?.success) {
-        return <div>Redirecting...</div>
-    }
-    if (isError && error?.data?.code === 'UNAUTHORIZED') {
-        return <div>Redirecting...</div>
+    } catch (err) {
+        console.error("[auth-callback] Database error:", err)
+        // Still redirect so user isn't stuck; dashboard may retry or show error
     }
 
-    return (
-        <div className="w-full mt-24 flex justify-center">
-            <div className="flex flex-col items-center gap-2">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                <h3 className="font-semibold">Setting up your account...</h3>
-            </div>
-            <p className="text-sm text-muted-foreground">
-                You will be redirected automatically.
-            </p>
-        </div>)
+    const origin = (await searchParams).origin
+    const target = origin ? `/${origin}` : "/dashboard"
+    redirect(target)
 }
-
-export default Page
