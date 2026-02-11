@@ -83,12 +83,14 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-**Kinde sign-in callback (production):** In your Vercel project, set these environment variables so sign-in redirects to your live site (e.g. `https://pdflawyerai.vercel.app`):
+**Kinde sign-in callback (production):** In your Vercel project, set these environment variables so sign-in redirects correctly to the dashboard:
 
 - `KINDE_SITE_URL` = `https://pdflawyerai.vercel.app`
 - `KINDE_POST_LOGOUT_REDIRECT_URL` = `https://pdflawyerai.vercel.app`
-- `KINDE_POST_LOGIN_REDIRECT_URL` = `https://pdflawyerai.vercel.app/dashboard`
+- `KINDE_POST_LOGIN_REDIRECT_URL` = `https://pdflawyerai.vercel.app/auth-callback?origin=dashboard`
 
-In the [Kinde dashboard](https://app.kinde.com), open your application → **Settings** → **Allowed callback URLs** and add `https://pdflawyerai.vercel.app/api/auth/kinde_callback`, and under **Allowed logout redirect URLs** add `https://pdflawyerai.vercel.app`. Then redeploy.
+Post-login must go to `/auth-callback?origin=dashboard` (not directly to `/dashboard`) so the app can sync the user to the database before loading the dashboard.
+
+In the [Kinde dashboard](https://app.kinde.com), open your application → **Settings** → **Allowed callback URLs** and add `https://pdflawyerai.vercel.app/api/auth/kinde_callback`. Under **Allowed logout redirect URLs** add `https://pdflawyerai.vercel.app`. If your Kinde app has **Allowed redirect URLs**, add `https://pdflawyerai.vercel.app/auth-callback`. Then redeploy.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

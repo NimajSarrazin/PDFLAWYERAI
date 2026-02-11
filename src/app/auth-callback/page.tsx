@@ -17,9 +17,10 @@ const Page = () => {
 
     useEffect(() => {
         if (isSuccess && data?.success) {
-            router.push(origin ? `/${origin}` : '/dashboard')
+            const target = origin ? `/${origin}` : '/dashboard'
+            router.replace(target)
         } else if (isError && error?.data?.code === 'UNAUTHORIZED') {
-            router.push('/sign-in')
+            router.replace('/sign-in')
         }
     }, [isSuccess, isError, data?.success, error?.data?.code, origin, router])
 
