@@ -93,4 +93,55 @@ Post-login must go to `/auth-callback?origin=dashboard` (not directly to `/dashb
 
 In the [Kinde dashboard](https://app.kinde.com), open your application → **Settings** → **Allowed callback URLs** and add `https://pdflawyerai.vercel.app/api/auth/kinde_callback`. Under **Allowed logout redirect URLs** add `https://pdflawyerai.vercel.app`. If your Kinde app has **Allowed redirect URLs**, add `https://pdflawyerai.vercel.app/auth-callback`. Then redeploy.
 
+### Kinde "State not found" (Allowed callback fix)
+
+If you see **"State not found"** or **"Authentication flow: Received: null | Expected: State not found"** after login, the OAuth state cookie is missing when Kinde redirects back. Fix:
+
+1. **Allowed callback URL (Kinde dashboard)**  
+   In [Kinde](https://app.kinde.com) → your app → **Settings** → **Allowed callback URLs**, add exactly (no space, no trailing slash):
+   ```text
+   https://pdflawyerai.vercel.app/api/auth/kinde_callback
+   ```
+   Remove any duplicate or typo (e.g. `http://`, trailing slash, or `kinde_callback/`).
+
+2. **Vercel env (same domain)**  
+   In Vercel → **Settings** → **Environment Variables** set for **Production** (and **Preview** if you use it):
+   - `KINDE_SITE_URL` = `https://pdflawyerai.vercel.app` (no trailing slash)
+   - Optionally `NEXT_PUBLIC_KINDE_SITE_URL` = `https://pdflawyerai.vercel.app` (so client-side uses the same domain for cookies/redirects)
+
+3. **Cookie domain (if it still fails)**  
+   Add on Vercel:
+   - `KINDE_COOKIE_DOMAIN` = `.pdflawyerai.vercel.app`  
+   So the state cookie is explicitly set for your host.
+
+4. **Redeploy and clear cookies**  
+   After changing env or Kinde settings: **Redeploy** the Vercel project. Then clear cookies for `pdflawyerai.vercel.app` (or use a private window) and try **Sign in** again.
+
+### Vercel: ça marche en local mais pas en prod (erreur DB / redirect sign-in)
+
+En local la connexion directe (port 5432) suffit. Sur Vercel, les fonctions serverless ouvrent beaucoup de connexions et peuvent saturer la base. À faire :
+
+1. **Utiliser le pooler Supabase pour `DATABASE_URL`**
+   - Supabase → **Project Settings** → **Database**.
+   - Section **Connection pooling** → mode **Transaction** (recommandé pour serverless).
+   - Copier l’URI affichée (souvent port **6543**, host du type `…pooler.supabase.com`).
+   - Dans Vercel → **Settings** → **Environment Variables** : mettre cette URI dans `DATABASE_URL` (Production + Preview si besoin).
+   - Ne pas utiliser en prod l’URI « direct » (port 5432, host `db.xxx.supabase.co`) pour `DATABASE_URL`.
+
+2. **Encoder le mot de passe dans l’URL**
+   - Si le mot de passe contient `@`, `#`, `!`, `%`, etc., l’encoder dans l’URI :
+   - `@` → `%40`, `!` → `%21`, `#` → `%23`, `%` → `%25`.
+   - Exemple : `pass@word!` → `pass%40word%21`.
+
+3. **Vérifier les variables Kinde**
+   - `KINDE_SITE_URL` = `https://pdflawyerai.vercel.app` (sans slash final).
+   - `KINDE_POST_LOGIN_REDIRECT_URL` = `https://pdflawyerai.vercel.app/auth-callback?origin=dashboard`.
+   - Dans Kinde : **Allowed callback URLs** doit contenir `https://pdflawyerai.vercel.app/api/auth/kinde_callback`.
+
+4. **Voir l’erreur réelle**
+   - Vercel → projet → **Deployments** → dernier déploiement → onglet **Functions** (ou **Logs**).
+   - Regarder les logs des fonctions qui servent `/dashboard` ou `/auth-callback` pour voir l’exception (ex. connexion DB, timeout).
+
+Après modification des variables d’environnement, redéployer (redeploy) le projet.
+
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
