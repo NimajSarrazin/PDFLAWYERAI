@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// DATABASE_URL must be a PostgreSQL URI, e.g.:
+// postgresql://postgres:[PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres
+// Get it from Supabase: Project Settings → Database → Connection string → URI
+// If your password has special chars (@ # : / etc.), URL-encode them.
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id    String  @id
+  email String  @unique
+
+  files File[]
+  
+  stripeCustomerId String?     @unique  @map(name: "stripe_customer_id")
+  stripeSubscriptionId String? @unique  @map(name: "stripe_subscription_id")
+  stripePriceId String?                 @map(name: "stripe_price_id")
+  stripeCurrentPeriodEnd DateTime?      @map(name: "stripe_current_period_end")
+}
+
+model File {
+  id        String   @id @default(cuid())
+  userId   String
+  url      String
+  name     String
+  key      String   // path in storage e.g. userId/filename.pdf
+  size     Int      @default(0) // bytes
+  createdAt DateTime @default(now())
+  user     User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pdfChunks PdfChunk[]
+  @@index([userId])
+
+  uploadStatus UploadStatus @default(PENDING)
+}
+
+model PdfChunk {
+  id         String   @id @default(cuid())
+  fileId     String
+  pageNumber Int
+  content    String   @db.Text
+  createdAt  DateTime @default(now())
+  file       File     @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@index([fileId])
+}
+
+enum UploadStatus {
+  PENDING
+  PROCESSING
+  SUCCESS
+  FAILED
+}

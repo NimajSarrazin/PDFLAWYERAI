@@ -1,0 +1,97 @@
+{
+  "nav": {
+    "pricing": "Preise",
+    "dashboard": "Dashboard",
+    "signIn": "Anmelden",
+    "getStarted": "Loslegen",
+    "logOut": "Abmelden",
+    "menu": "Menü"
+  },
+  "footer": {
+    "dashboard": "Dashboard",
+    "pricing": "Preise",
+    "support": "Support",
+    "legal": "Rechtliches",
+    "cookies": "Cookies",
+    "terms": "AGB",
+    "copyright": "Alle Rechte vorbehalten."
+  },
+  "home": {
+    "badge": "PDF Lawyer AI ist in öffentlicher Beta",
+    "title": "PDF Lawyer",
+    "titleHighlight": "AI",
+    "subtitle": "PDF Lawyer AI ist eine Plattform, die",
+    "subtitleHighlight": "KI",
+    "subtitleSuffix": " nutzt, um Sie bei Ihren rechtlichen Anliegen zu unterstützen.",
+    "getStarted": "Loslegen",
+    "featuresTitle": "Chatten Sie mit Ihrem Anwalt",
+    "featuresSubtitle": "Noch nie war es einfacher, mit Ihren PDF-Dateien zu chatten als mit PDF Lawyer AI.",
+    "step": "Schritt",
+    "step1Title": "Konto erstellen",
+    "step1Description": "Starten Sie mit einem kostenlosen Plan oder wählen Sie einen kostenpflichtigen Plan für",
+    "step1Link": "mehr Funktionen",
+    "step2Title": "PDF hochladen",
+    "step2Description": "Laden Sie Ihr Rechtsdokument oder Ihren Vertrag hoch. Wir unterstützen PDF-Dateien jeder Größe.",
+    "step3Title": "Fragen stellen",
+    "step3Description": "Chatten Sie mit unserer KI über Ihr Dokument. Erhalten Sie sofort Antworten, Zusammenfassungen und Einblicke."
+  },
+  "pricing": {
+    "title": "Einfache, transparente",
+    "titleHighlight": "Preise",
+    "subtitle": "Wählen Sie den Plan, der zu Ihrem Arbeitsablauf passt. Jederzeit upgraden oder downgraden.",
+    "perMonth": "/Monat",
+    "orPerYear": "oder",
+    "perYear": "/Jahr",
+    "oneTime": "einmalig",
+    "getStartedFree": "Kostenlos starten",
+    "startFreeTrial": "Kostenlose Testversion",
+    "getLifetimeAccess": "Lebenslangen Zugang",
+    "bestValue": "Bester Wert",
+    "guarantee": "Alle Pläne mit 14-Tage-Geld-zurück-Garantie. Keine Kreditkarte für Basic erforderlich.",
+    "plans": {
+      "basic": {
+        "name": "Basic",
+        "description": "Ideal zum Ausprobieren von PDF Lawyer AI mit geringer Nutzung.",
+        "features": [
+          "Bis zu 3 PDF-Uploads pro Monat",
+          "Bis zu 50 KI-Fragen pro Monat",
+          "Dokumentenzusammenfassungen & Kernpunkte",
+          "Basis-Chat mit Ihren Dokumenten",
+          "E-Mail-Support"
+        ]
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "Für Fachleute und kleine Teams mit höherem Bedarf.",
+        "features": [
+          "Bis zu 50 PDF-Uploads pro Monat",
+          "Unbegrenzte KI-Fragen",
+          "Alles aus Basic",
+          "Prioritätsverarbeitung",
+          "Chat-Verlauf exportieren",
+          "Klauselvergleich",
+          "Prioritäts-Support",
+          "Größere Dateien (bis 25 MB)"
+        ]
+      },
+      "life": {
+        "name": "Life",
+        "description": "Einmalzahlung. Unbegrenzter Zugang, für immer.",
+        "features": [
+          "Unbegrenzte PDF-Uploads",
+          "Unbegrenzte KI-Fragen",
+          "Alles aus Pro",
+          "Lebenslange Updates",
+          "Dedizierter Support",
+          "API-Zugang (demnächst)",
+          "Ohne PDF Lawyer AI Branding",
+          "Größte Dateien (bis 50 MB)"
+        ]
+      }
+    }
+  },
+  "common": {
+    "brand": "PDF Lawyer",
+    "brandHighlight": "AI"
+  }
+}

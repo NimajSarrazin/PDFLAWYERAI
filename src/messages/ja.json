@@ -1,0 +1,97 @@
+{
+  "nav": {
+    "pricing": "料金",
+    "dashboard": "ダッシュボード",
+    "signIn": "ログイン",
+    "getStarted": "始める",
+    "logOut": "ログアウト",
+    "menu": "メニュー"
+  },
+  "footer": {
+    "dashboard": "ダッシュボード",
+    "pricing": "料金",
+    "support": "サポート",
+    "legal": "法的表示",
+    "cookies": "Cookie",
+    "terms": "利用規約",
+    "copyright": "All rights reserved."
+  },
+  "home": {
+    "badge": "PDF Lawyer AI パブリックベータ",
+    "title": "PDF Lawyer",
+    "titleHighlight": "AI",
+    "subtitle": "PDF Lawyer AIは",
+    "subtitleHighlight": "AI",
+    "subtitleSuffix": "であなたの法務ニーズをサポートするプラットフォームです。",
+    "getStarted": "始める",
+    "featuresTitle": "あなたの弁護士とチャット",
+    "featuresSubtitle": "PDF Lawyer AIほどPDFと会話するのが簡単なサービスはありません。",
+    "step": "ステップ",
+    "step1Title": "アカウント作成",
+    "step1Description": "無料プランで始めるか、有料プランで",
+    "step1Link": "より多くの機能",
+    "step2Title": "PDFをアップロード",
+    "step2Description": "法務文書や契約書をアップロード。あらゆるサイズのPDFに対応しています。",
+    "step3Title": "質問を始める",
+    "step3Description": "AIと文書についてチャット。回答・要約・インサイトを即座に得られます。"
+  },
+  "pricing": {
+    "title": "シンプルで透明な",
+    "titleHighlight": "料金",
+    "subtitle": "法務ドキュメントワークフローに合ったプランを選択。いつでも変更可能です。",
+    "perMonth": "/月",
+    "orPerYear": "または",
+    "perYear": "/年",
+    "oneTime": "一括払い",
+    "getStartedFree": "無料で始める",
+    "startFreeTrial": "無料トライアル",
+    "getLifetimeAccess": "生涯アクセス",
+    "bestValue": "お得",
+    "guarantee": "全プラン14日間返金保証。Basicはクレジットカード不要。",
+    "plans": {
+      "basic": {
+        "name": "Basic",
+        "description": "軽い利用でPDF Lawyer AIを試すのに最適です。",
+        "features": [
+          "月3件までPDFアップロード",
+          "月50回までAI質問",
+          "文書要約・ポイント",
+          "文書との基本チャット",
+          "メールサポート"
+        ]
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "より多くの機能が必要なプロやチーム向け。",
+        "features": [
+          "月50件までPDFアップロード",
+          "無制限AI質問",
+          "Basicの全機能",
+          "優先処理",
+          "チャット履歴エクスポート",
+          "条項比較",
+          "優先サポート",
+          "大きいファイル（最大25MB）"
+        ]
+      },
+      "life": {
+        "name": "Life",
+        "description": "一括払い。無制限アクセス、永久に。",
+        "features": [
+          "無制限PDFアップロード",
+          "無制限AI質問",
+          "Proの全機能",
+          "生涯アップデート",
+          "専用サポート",
+          "APIアクセス（近日）",
+          "PDF Lawyer AIブランディング削除",
+          "最大50MBファイル"
+        ]
+      }
+    }
+  },
+  "common": {
+    "brand": "PDF Lawyer",
+    "brandHighlight": "AI"
+  }
+}

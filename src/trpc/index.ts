@@ -1,0 +1,104 @@
+import { getKindeServerSession } from '@kinde-oss/kinde-auth-nextjs/server';
+import { router, publicProcedure, protectedProcedure } from './trpc';
+import { TRPCError } from '@trpc/server';
+import { db } from '@/db';
+import { supabase, supabaseAdmin } from '@/lib/supabase';
+
+export const appRouter = router({
+  authCallback: publicProcedure.query(async () => {
+    const { getUser } = await getKindeServerSession();
+    const user = await getUser();
+
+    if (!user || !user.id || !user.email)
+      throw new TRPCError({ code: 'UNAUTHORIZED' });
+
+    try {
+      const dbUser = await db.user.findFirst({
+        where: { id: user.id },
+      });
+
+      if (!dbUser) {
+        await db.user.create({
+          data: {
+            id: user.id,
+            email: user.email,
+          },
+        });
+      }
+
+      return { success: true };
+    } catch (err) {
+      console.error('[authCallback] Database error:', err);
+      throw new TRPCError({
+        code: 'INTERNAL_SERVER_ERROR',
+        message:
+          process.env.NODE_ENV === 'development' && err instanceof Error
+            ? `Database: ${err.message}`
+            : 'Database error',
+      });
+    }
+  }),
+
+  getFiles: protectedProcedure.query(async ({ ctx }) => {
+    const files = await db.file.findMany({
+      where: { userId: ctx.userId },
+      orderBy: { createdAt: 'desc' },
+    });
+    return files;
+  }),
+
+  getFile: protectedProcedure
+    .input((v): { id: string } => {
+      if (typeof v?.id !== 'string') throw new Error('id required');
+      return { id: v.id };
+    })
+    .query(async ({ ctx, input }) => {
+      const file = await db.file.findFirst({
+        where: { id: input.id, userId: ctx.userId },
+      });
+      if (!file) throw new TRPCError({ code: 'NOT_FOUND' });
+      let url = file.url;
+      // If no public URL, create signed URL (private bucket)
+      const storage = supabaseAdmin ?? supabase;
+      if (storage && (!url || url === '')) {
+        const { data } = await storage.storage.from('files').createSignedUrl(file.key, 3600);
+        url = data?.signedUrl ?? '';
+      }
+      return { ...file, url };
+    }),
+
+  getFileProcessed: protectedProcedure
+    .input((v): { id: string } => {
+      if (typeof v?.id !== 'string') throw new Error('id required');
+      return { id: v.id };
+    })
+    .query(async ({ ctx, input }) => {
+      const file = await db.file.findFirst({
+        where: { id: input.id, userId: ctx.userId },
+        select: { id: true },
+      });
+      if (!file) throw new TRPCError({ code: 'NOT_FOUND' });
+      const count = await db.pdfChunk.count({ where: { fileId: input.id } });
+      return { processed: count > 0, chunksCount: count };
+    }),
+
+  deleteFile: protectedProcedure
+    .input((v): { id: string } => {
+      if (typeof v?.id !== 'string') throw new Error('id required');
+      return { id: v.id };
+    })
+    .mutation(async ({ ctx, input }) => {
+      const file = await db.file.findFirst({
+        where: { id: input.id, userId: ctx.userId },
+      });
+      if (!file) throw new TRPCError({ code: 'NOT_FOUND' });
+      const storage = supabaseAdmin ?? supabase;
+      if (storage) {
+        await storage.storage.from('files').remove([file.key]);
+      }
+      await db.file.delete({ where: { id: input.id } });
+      return { success: true, key: file.key };
+    }),
+});
+
+export type AppRouter = typeof appRouter;

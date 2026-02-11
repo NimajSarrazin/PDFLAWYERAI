@@ -1,0 +1,97 @@
+{
+  "nav": {
+    "pricing": "Tarifs",
+    "dashboard": "Tableau de bord",
+    "signIn": "Connexion",
+    "getStarted": "Commencer",
+    "logOut": "Déconnexion",
+    "menu": "Menu"
+  },
+  "footer": {
+    "dashboard": "Tableau de bord",
+    "pricing": "Tarifs",
+    "support": "Support",
+    "legal": "Mentions légales",
+    "cookies": "Cookies",
+    "terms": "CGU",
+    "copyright": "Tous droits réservés."
+  },
+  "home": {
+    "badge": "PDF Lawyer AI est en bêta publique",
+    "title": "PDF Lawyer",
+    "titleHighlight": "AI",
+    "subtitle": "PDF Lawyer AI est une plateforme qui utilise l'",
+    "subtitleHighlight": "IA",
+    "subtitleSuffix": " pour vous aider dans vos besoins juridiques.",
+    "getStarted": "Commencer",
+    "featuresTitle": "Discutez avec votre avocat",
+    "featuresSubtitle": "Discuter avec vos fichiers PDF n'a jamais été aussi simple qu'avec PDF Lawyer AI.",
+    "step": "Étape",
+    "step1Title": "Créez un compte",
+    "step1Description": "Commencez avec un plan gratuit ou choisissez un plan payant pour",
+    "step1Link": "plus de fonctionnalités",
+    "step2Title": "Téléchargez votre PDF",
+    "step2Description": "Téléchargez votre document ou contrat. Nous prenons en charge les PDF de toute taille.",
+    "step3Title": "Posez vos questions",
+    "step3Description": "Discutez avec notre IA sur votre document. Obtenez réponses, résumés et analyses instantanément."
+  },
+  "pricing": {
+    "title": "Tarification simple et transparente",
+    "titleHighlight": "pricing",
+    "subtitle": "Choisissez l'offre qui correspond à votre travail juridique. Changez à tout moment.",
+    "perMonth": "/mois",
+    "orPerYear": "ou",
+    "perYear": "/an",
+    "oneTime": "paiement unique",
+    "getStartedFree": "Commencer gratuitement",
+    "startFreeTrial": "Essai gratuit",
+    "getLifetimeAccess": "Accès à vie",
+    "bestValue": "Meilleur rapport qualité-prix",
+    "guarantee": "Tous les plans incluent une garantie satisfait ou remboursé 14 jours. Carte bancaire non requise pour Basic.",
+    "plans": {
+      "basic": {
+        "name": "Basic",
+        "description": "Idéal pour découvrir PDF Lawyer AI avec une utilisation légère.",
+        "features": [
+          "Jusqu'à 3 PDF par mois",
+          "Jusqu'à 50 questions IA par mois",
+          "Résumés et points clés",
+          "Chat basique avec vos documents",
+          "Support par e-mail"
+        ]
+      },
+      "pro": {
+        "name": "Pro",
+        "description": "Pour les professionnels et petites équipes qui ont besoin de plus.",
+        "features": [
+          "Jusqu'à 50 PDF par mois",
+          "Questions IA illimitées",
+          "Tout Basic inclus",
+          "Traitement prioritaire",
+          "Export de l'historique",
+          "Comparaison de clauses",
+          "Support prioritaire",
+          "Fichiers plus volumineux (jusqu'à 25 Mo)"
+        ]
+      },
+      "life": {
+        "name": "Life",
+        "description": "Paiement unique. Accès illimité, à vie.",
+        "features": [
+          "PDF illimités",
+          "Questions IA illimitées",
+          "Tout Pro inclus",
+          "Mises à jour à vie",
+          "Canal support dédié",
+          "Accès API (bientôt)",
+          "Sans marque PDF Lawyer AI",
+          "Fichiers jusqu'à 50 Mo"
+        ]
+      }
+    }
+  },
+  "common": {
+    "brand": "PDF Lawyer",
+    "brandHighlight": "AI"
+  }
+}
