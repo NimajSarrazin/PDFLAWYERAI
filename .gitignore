@@ -23,7 +23,6 @@
 # misc
 .DS_Store
 *.pem
-*.zip
 
 # debug
 npm-debug.log*
@@ -36,9 +35,6 @@ yarn-error.log*
 
 # vercel
 .vercel
-
-# supabase
-supabase/migrations
 
 # typescript
 *.tsbuildinfo

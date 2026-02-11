@@ -21,6 +21,8 @@ This app uses Supabase (PostgreSQL) with Prisma.
    ```
    Or use the exact strings from the Supabase **Database** settings (Connection string → URI for direct, and Connection pooling for pooled).
 
+   **If the database password contains special characters** (`@`, `#`, `!`, `:`, `/`, etc.), you must **URL-encode** them in `DATABASE_URL` or the connection will fail. Encode as: `@` → `%40`, `#` → `%23`, `!` → `%21`, `:` → `%3A`, `/` → `%2F`, `%` → `%25`. Example: password `pass@word!!` → use `pass%40word%21%21` in the URI.
+
    For Supabase client (Storage, Auth):
    ```env
    NEXT_PUBLIC_SUPABASE_URL="https://[PROJECT-REF].supabase.co"
@@ -42,6 +44,12 @@ This app uses Supabase (PostgreSQL) with Prisma.
    pc index create -n pdflawyerai -m cosine -c aws -r us-east-1 --model llama-text-embed-v2 --field_map text=content
    ```
    Use the same index name in `PINECONE_INDEX` (default is `pdflawyerai`).
+
+   **Kinde (auth) – logout redirect to home:** After sign-out, users are sent to the home page. Set in `.env` (use your app’s base URL, e.g. `http://localhost:3000` in dev):
+   ```env
+   KINDE_POST_LOGOUT_REDIRECT_URL="http://localhost:3000/logout-callback"
+   ```
+   In production use your real domain, e.g. `https://yourdomain.com/logout-callback`. Add this exact URL to your Kinde app under **Settings → Allowed logout redirect URLs**.
 
 4. **Create the database schema** (stop the dev server first):
    ```bash
@@ -82,66 +90,5 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-**Kinde sign-in callback (production):** In your Vercel project, set these environment variables so sign-in redirects correctly to the dashboard:
-
-- `KINDE_SITE_URL` = `https://pdflawyerai.vercel.app`
-- `KINDE_POST_LOGOUT_REDIRECT_URL` = `https://pdflawyerai.vercel.app`
-- `KINDE_POST_LOGIN_REDIRECT_URL` = `https://pdflawyerai.vercel.app/auth-callback?origin=dashboard`
-
-Post-login must go to `/auth-callback?origin=dashboard` (not directly to `/dashboard`) so the app can sync the user to the database before loading the dashboard.
-
-In the [Kinde dashboard](https://app.kinde.com), open your application → **Settings** → **Allowed callback URLs** and add `https://pdflawyerai.vercel.app/api/auth/kinde_callback`. Under **Allowed logout redirect URLs** add `https://pdflawyerai.vercel.app`. If your Kinde app has **Allowed redirect URLs**, add `https://pdflawyerai.vercel.app/auth-callback`. Then redeploy.
-
-### Kinde "State not found" (Allowed callback fix)
-
-If you see **"State not found"** or **"Authentication flow: Received: null | Expected: State not found"** after login, the OAuth state cookie is missing when Kinde redirects back. Fix:
-
-1. **Allowed callback URL (Kinde dashboard)**  
-   In [Kinde](https://app.kinde.com) → your app → **Settings** → **Allowed callback URLs**, add exactly (no space, no trailing slash):
-   ```text
-   https://pdflawyerai.vercel.app/api/auth/kinde_callback
-   ```
-   Remove any duplicate or typo (e.g. `http://`, trailing slash, or `kinde_callback/`).
-
-2. **Vercel env (same domain)**  
-   In Vercel → **Settings** → **Environment Variables** set for **Production** (and **Preview** if you use it):
-   - `KINDE_SITE_URL` = `https://pdflawyerai.vercel.app` (no trailing slash)
-   - Optionally `NEXT_PUBLIC_KINDE_SITE_URL` = `https://pdflawyerai.vercel.app` (so client-side uses the same domain for cookies/redirects)
-
-3. **Cookie domain (if it still fails)**  
-   Add on Vercel:
-   - `KINDE_COOKIE_DOMAIN` = `.pdflawyerai.vercel.app`  
-   So the state cookie is explicitly set for your host.
-
-4. **Redeploy and clear cookies**  
-   After changing env or Kinde settings: **Redeploy** the Vercel project. Then clear cookies for `pdflawyerai.vercel.app` (or use a private window) and try **Sign in** again.
-
-### Vercel: ça marche en local mais pas en prod (erreur DB / redirect sign-in)
-
-En local la connexion directe (port 5432) suffit. Sur Vercel, les fonctions serverless ouvrent beaucoup de connexions et peuvent saturer la base. À faire :
-
-1. **Utiliser le pooler Supabase pour `DATABASE_URL`**
-   - Supabase → **Project Settings** → **Database**.
-   - Section **Connection pooling** → mode **Transaction** (recommandé pour serverless).
-   - Copier l’URI affichée (souvent port **6543**, host du type `…pooler.supabase.com`).
-   - Dans Vercel → **Settings** → **Environment Variables** : mettre cette URI dans `DATABASE_URL` (Production + Preview si besoin).
-   - Ne pas utiliser en prod l’URI « direct » (port 5432, host `db.xxx.supabase.co`) pour `DATABASE_URL`.
-
-2. **Encoder le mot de passe dans l’URL**
-   - Si le mot de passe contient `@`, `#`, `!`, `%`, etc., l’encoder dans l’URI :
-   - `@` → `%40`, `!` → `%21`, `#` → `%23`, `%` → `%25`.
-   - Exemple : `pass@word!` → `pass%40word%21`.
-
-3. **Vérifier les variables Kinde**
-   - `KINDE_SITE_URL` = `https://pdflawyerai.vercel.app` (sans slash final).
-   - `KINDE_POST_LOGIN_REDIRECT_URL` = `https://pdflawyerai.vercel.app/auth-callback?origin=dashboard`.
-   - Dans Kinde : **Allowed callback URLs** doit contenir `https://pdflawyerai.vercel.app/api/auth/kinde_callback`.
-
-4. **Voir l’erreur réelle**
-   - Vercel → projet → **Deployments** → dernier déploiement → onglet **Functions** (ou **Logs**).
-   - Regarder les logs des fonctions qui servent `/dashboard` ou `/auth-callback` pour voir l’exception (ex. connexion DB, timeout).
-
-Après modification des variables d’environnement, redéployer (redeploy) le projet.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

@@ -58,7 +58,7 @@ export function MobileNav({ isAuthenticated, labels }: MobileNavProps) {
                 {labels.dashboard}
               </Link>
               <a
-                href="/api/auth/logout"
+                href="/api/auth/logout?post_logout_redirect_url=/logout-callback"
                 className="text-foreground font-medium hover:text-primary transition-colors"
                 onClick={() => setOpen(false)}
               >

@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { trpc } from "@/app/_trpc/clients";
 import { Button } from "@/Components/ui/button";
@@ -37,8 +38,14 @@ function formatDate(d: Date | string): string {
 }
 
 const Dashboad = () => {
+    const router = useRouter();
     const queryClient = useQueryClient();
-    const { data: files, isLoading } = trpc.getFiles.useQuery();
+    const { data: files, isLoading, isError, error } = trpc.getFiles.useQuery();
+    useEffect(() => {
+        if (isError && error?.data?.code === "UNAUTHORIZED") {
+            router.push("/sign-in");
+        }
+    }, [isError, error?.data?.code, router]);
     const deleteFile = trpc.deleteFile.useMutation({
         onSuccess: () => {
             void queryClient.invalidateQueries();

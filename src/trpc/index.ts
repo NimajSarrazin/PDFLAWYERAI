@@ -48,10 +48,9 @@ export const appRouter = router({
   }),
 
   getFile: protectedProcedure
-    .input((v: unknown): { id: string } => {
-      const o = v as { id?: unknown };
-      if (typeof o?.id !== 'string') throw new Error('id required');
-      return { id: o.id };
+    .input((v): { id: string } => {
+      if (typeof v?.id !== 'string') throw new Error('id required');
+      return { id: v.id };
     })
     .query(async ({ ctx, input }) => {
       const file = await db.file.findFirst({
@@ -69,10 +68,9 @@ export const appRouter = router({
     }),
 
   getFileProcessed: protectedProcedure
-    .input((v: unknown): { id: string } => {
-      const o = v as { id?: unknown };
-      if (typeof o?.id !== 'string') throw new Error('id required');
-      return { id: o.id };
+    .input((v): { id: string } => {
+      if (typeof v?.id !== 'string') throw new Error('id required');
+      return { id: v.id };
     })
     .query(async ({ ctx, input }) => {
       const file = await db.file.findFirst({
@@ -85,10 +83,9 @@ export const appRouter = router({
     }),
 
   deleteFile: protectedProcedure
-    .input((v: unknown): { id: string } => {
-      const o = v as { id?: unknown };
-      if (typeof o?.id !== 'string') throw new Error('id required');
-      return { id: o.id };
+    .input((v): { id: string } => {
+      if (typeof v?.id !== 'string') throw new Error('id required');
+      return { id: v.id };
     })
     .mutation(async ({ ctx, input }) => {
       const file = await db.file.findFirst({

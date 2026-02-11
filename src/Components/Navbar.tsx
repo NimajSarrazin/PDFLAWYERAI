@@ -47,7 +47,7 @@ const Navbar = async () => {
                 >
                   {t("nav.dashboard")}
                 </Link>
-                <LogoutLink>
+                <LogoutLink postLogoutRedirectURL="/logout-callback">
                   <Button variant="ghost" size="sm">
                     {t("nav.logOut")}
                   </Button>
