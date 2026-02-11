@@ -12,6 +12,7 @@ export default async function AuthCallbackPage({ searchParams }: Props) {
         redirect("/sign-in")
     }
 
+    let dbSyncOk = true
     try {
         const dbUser = await db.user.findFirst({
             where: { id: user.id },
@@ -26,10 +27,12 @@ export default async function AuthCallbackPage({ searchParams }: Props) {
         }
     } catch (err) {
         console.error("[auth-callback] Database error:", err)
-        // Still redirect so user isn't stuck; dashboard may retry or show error
+        dbSyncOk = false
     }
 
     const origin = (await searchParams).origin
     const target = origin ? `/${origin}` : "/dashboard"
+    // If DB sync failed, redirect to sign-in to avoid redirect loop (dashboard would send back here)
+    if (!dbSyncOk) redirect("/sign-in")
     redirect(target)
 }

@@ -21,7 +21,7 @@ export default async function DashboardLayout({
   try {
     const { getUser } = await getKindeServerSession();
     const user = await getUser();
-    if (!user || !user.id) redirect("/auth-callback?origin=dashboard");
+    if (!user || !user.id) redirect("/sign-in");
 
     const dbUser = await db.user.findFirst({
       where: { id: user.id },
@@ -44,6 +44,6 @@ export default async function DashboardLayout({
   } catch (err) {
     if (isRedirectError(err)) throw err;
     console.error("[dashboard layout]", err);
-    redirect("/auth-callback?origin=dashboard");
+    redirect("/sign-in");
   }
 }
