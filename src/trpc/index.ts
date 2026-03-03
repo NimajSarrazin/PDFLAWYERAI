@@ -48,8 +48,8 @@ export const appRouter = router({
   }),
 
   getFile: protectedProcedure
-    .input((v): { id: string } => {
-      if (typeof v?.id !== 'string') throw new Error('id required');
+    .input((v: { id?: string } | null | undefined): { id: string } => {
+      if (!v || typeof v.id !== 'string') throw new Error('id required');
       return { id: v.id };
     })
     .query(async ({ ctx, input }) => {
@@ -68,8 +68,8 @@ export const appRouter = router({
     }),
 
   getFileProcessed: protectedProcedure
-    .input((v): { id: string } => {
-      if (typeof v?.id !== 'string') throw new Error('id required');
+    .input((v: { id?: string } | null | undefined): { id: string } => {
+      if (!v || typeof v.id !== 'string') throw new Error('id required');
       return { id: v.id };
     })
     .query(async ({ ctx, input }) => {
@@ -83,8 +83,8 @@ export const appRouter = router({
     }),
 
   deleteFile: protectedProcedure
-    .input((v): { id: string } => {
-      if (typeof v?.id !== 'string') throw new Error('id required');
+    .input((v: { id?: string } | null | undefined): { id: string } => {
+      if (!v || typeof v.id !== 'string') throw new Error('id required');
       return { id: v.id };
     })
     .mutation(async ({ ctx, input }) => {
