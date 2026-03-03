@@ -6,11 +6,20 @@ import { httpBatchLink } from "@trpc/client"
 import { trpc } from "@/app/_trpc/clients"
 
 function getBaseUrl() {
-   if (typeof window !== "undefined") return "" // browser: use relative URL so it works after sign-in from any origin
-   // Vercel sets VERCEL_URL automatically; use it when NEXT_PUBLIC_APP_URL is not set
-   if (process.env.NEXT_PUBLIC_APP_URL) return process.env.NEXT_PUBLIC_APP_URL
-   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`
-   return "http://localhost:3000"
+   // In the browser, use a relative URL so that tRPC
+   // calls work correctly regardless of the current origin.
+   if (typeof window !== "undefined") return ""
+
+   const raw =
+      process.env.NEXT_PUBLIC_APP_URL ||
+      process.env.VERCEL_URL ||
+      "http://localhost:3000"
+
+   // Allow both full URLs (https://example.com) and bare hosts (example.com)
+   const withProtocol = raw.startsWith("http") ? raw : `https://${raw}`
+
+   // Normalize to avoid trailing-slash issues when concatenating paths
+   return withProtocol.replace(/\/$/, "")
 }
 
 const Providers = ({ children }: PropsWithChildren) => {
