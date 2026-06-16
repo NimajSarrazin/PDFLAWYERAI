@@ -105,10 +105,12 @@
   },
   "dashboard": {
     "sidebar": {
-      "myFiles": "My Files",
-      "profile": "Profile",
-      "support": "Support",
-      "accountFallback": "Account"
+      "myFiles": "マイファイル",
+      "editPdf": "PDFを編集",
+      "soon": "近日",
+      "profile": "プロフィール",
+      "support": "サポート",
+      "accountFallback": "アカウント"
     },
     "filesPage": {
       "title": "My Files",
@@ -132,7 +134,10 @@
       "uploadsRemaining": "Remaining quota",
       "uploadsUnlimited": "Unlimited",
       "maxFileSize": "Max file size",
-      "totalDocuments": "Total documents"
+      "totalDocuments": "Total documents",
+      "filterByMonth": "月で絞り込み",
+      "allMonths": "すべての月",
+      "documentsInMonth": "{count} 件のドキュメント"
     },
     "profilePage": {
       "title": "Profile",
@@ -168,6 +173,18 @@
       "helpTitle": "Help",
       "helpDescription": "ヘルプセンターでガイドとFAQを確認するか、確認メールに返信してご質問ください。",
       "helpCenterLink": "ヘルプセンターを見る"
+    },
+    "editPdfPage": {
+      "title": "PDFの編集と事前入力",
+      "subtitle": "ダッシュボードからPDF文書を編集・記入できます。",
+      "comingSoonBadge": "近日公開",
+      "comingSoonTitle": "新機能がまもなく登場",
+      "description": "まもなくダッシュボードでPDFを直接編集できるようになります。フィールドの更新、フォームの事前入力、更新された文書のダウンロードが可能です。",
+      "featuresTitle": "予定されている機能",
+      "feature1": "PDFのテキストとフォームフィールドを編集",
+      "feature2": "保存した情報で文書を事前入力",
+      "feature3": "更新されたPDFをすぐにダウンロード",
+      "backToFiles": "それまでの間、文書はこちらから管理できます"
     },
     "faqPage": {
       "title": "ヘルプセンター",

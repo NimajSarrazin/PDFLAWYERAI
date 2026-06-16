@@ -105,10 +105,12 @@
   },
   "dashboard": {
     "sidebar": {
-      "myFiles": "My Files",
-      "profile": "Profile",
-      "support": "Support",
-      "accountFallback": "Account"
+      "myFiles": "내 파일",
+      "editPdf": "PDF 편집",
+      "soon": "곧",
+      "profile": "프로필",
+      "support": "지원",
+      "accountFallback": "계정"
     },
     "filesPage": {
       "title": "My Files",
@@ -132,7 +134,10 @@
       "uploadsRemaining": "Remaining quota",
       "uploadsUnlimited": "Unlimited",
       "maxFileSize": "Max file size",
-      "totalDocuments": "Total documents"
+      "totalDocuments": "Total documents",
+      "filterByMonth": "월별 필터",
+      "allMonths": "전체 월",
+      "documentsInMonth": "문서 {count}개"
     },
     "profilePage": {
       "title": "Profile",
@@ -168,6 +173,18 @@
       "helpTitle": "Help",
       "helpDescription": "도움말 센터에서 가이드와 FAQ를 확인하거나, 확인 이메일에 답장으로 질문을 보내세요.",
       "helpCenterLink": "도움말 센터 방문"
+    },
+    "editPdfPage": {
+      "title": "PDF 편집 및 미리 채우기",
+      "subtitle": "대시보드에서 PDF 문서를 수정하고 작성하세요.",
+      "comingSoonBadge": "곧 출시",
+      "comingSoonTitle": "새 기능이 곧 제공됩니다",
+      "description": "곧 대시보드에서 PDF를 직접 편집할 수 있습니다. 필드를 수정하고, 양식을 미리 채우고, 업데이트된 문서를 다운로드하세요.",
+      "featuresTitle": "예정 기능",
+      "feature1": "PDF의 텍스트 및 양식 필드 편집",
+      "feature2": "저장된 정보로 문서 미리 채우기",
+      "feature3": "업데이트된 PDF 즉시 다운로드",
+      "backToFiles": "그동안 문서는 다음에서 관리하세요"
     },
     "faqPage": {
       "title": "도움말 센터",

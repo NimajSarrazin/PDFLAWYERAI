@@ -105,10 +105,12 @@
   },
   "dashboard": {
     "sidebar": {
-      "myFiles": "My Files",
-      "profile": "Profile",
-      "support": "Support",
-      "accountFallback": "Account"
+      "myFiles": "Mis archivos",
+      "editPdf": "Editar PDF",
+      "soon": "Pronto",
+      "profile": "Perfil",
+      "support": "Soporte",
+      "accountFallback": "Cuenta"
     },
     "filesPage": {
       "title": "My Files",
@@ -132,7 +134,10 @@
       "uploadsRemaining": "Remaining quota",
       "uploadsUnlimited": "Unlimited",
       "maxFileSize": "Max file size",
-      "totalDocuments": "Total documents"
+      "totalDocuments": "Total documents",
+      "filterByMonth": "Filtrar por mes",
+      "allMonths": "Todos los meses",
+      "documentsInMonth": "{count} documento(s)"
     },
     "profilePage": {
       "title": "Profile",
@@ -168,6 +173,18 @@
       "helpTitle": "Help",
       "helpDescription": "Consulta el centro de ayuda para guías y preguntas frecuentes, o responde a cualquier correo de confirmación con tu pregunta.",
       "helpCenterLink": "Visitar el centro de ayuda"
+    },
+    "editPdfPage": {
+      "title": "Editar y rellenar PDF",
+      "subtitle": "Modifica y completa tus documentos PDF desde el panel.",
+      "comingSoonBadge": "Próximamente",
+      "comingSoonTitle": "Nueva función en camino",
+      "description": "Pronto podrás editar tus PDF directamente en el panel: actualizar campos, rellenar formularios y descargar el documento actualizado.",
+      "featuresTitle": "Qué viene",
+      "feature1": "Editar texto y campos de formulario en tus PDF",
+      "feature2": "Rellenar documentos con tu información guardada",
+      "feature3": "Descargar tu PDF actualizado al instante",
+      "backToFiles": "Mientras tanto, gestiona tus documentos desde"
     },
     "faqPage": {
       "title": "Centro de ayuda",

@@ -106,6 +106,8 @@
   "dashboard": {
     "sidebar": {
       "myFiles": "Mes fichiers",
+      "editPdf": "Modifier un PDF",
+      "soon": "Bientôt",
       "profile": "Profil",
       "support": "Support",
       "accountFallback": "Compte"
@@ -132,7 +134,10 @@
       "uploadsRemaining": "Quota restant",
       "uploadsUnlimited": "Illimité",
       "maxFileSize": "Taille max. par fichier",
-      "totalDocuments": "Documents au total"
+      "totalDocuments": "Documents au total",
+      "filterByMonth": "Filtrer par mois",
+      "allMonths": "Tous les mois",
+      "documentsInMonth": "{count} document(s)"
     },
     "profilePage": {
       "title": "Profil",
@@ -168,6 +173,18 @@
       "helpTitle": "Aide",
       "helpDescription": "Consultez le centre d'aide pour les guides et FAQ, ou répondez à n'importe quel email de confirmation avec votre question.",
       "helpCenterLink": "Consulter le centre d'aide"
+    },
+    "editPdfPage": {
+      "title": "Modifier et pré-remplir un PDF",
+      "subtitle": "Modifiez et complétez vos documents PDF depuis votre tableau de bord.",
+      "comingSoonBadge": "Bientôt disponible",
+      "comingSoonTitle": "Nouvelle fonctionnalité à venir",
+      "description": "Vous pourrez bientôt modifier vos PDF directement depuis le tableau de bord : éditer les champs, pré-remplir les formulaires et télécharger le document mis à jour.",
+      "featuresTitle": "À venir",
+      "feature1": "Modifier le texte et les champs de formulaire de vos PDF",
+      "feature2": "Pré-remplir les documents avec vos informations enregistrées",
+      "feature3": "Télécharger votre PDF mis à jour instantanément",
+      "backToFiles": "En attendant, gérez vos documents depuis"
     },
     "faqPage": {
       "title": "Centre d'aide",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState, useEffect } from "react";
+import { useCallback, useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { trpc } from "@/app/_trpc/clients";
@@ -20,12 +20,24 @@ import {
     Inbox,
     AlertCircle,
     Eye,
+    Folder,
+    ChevronDown,
+    Calendar,
 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getTranslations } from "@/lib/i18n";
-import { formatFileDate, formatFileSize } from "@/lib/format";
+import { formatFileDate, formatFileSize, formatMonthLabel, groupFilesByMonth } from "@/lib/format";
+
+type DashboardFile = {
+    id: string;
+    name: string;
+    userId: string;
+    key: string;
+    size: number;
+    createdAt: string;
+};
 
 async function uploadViaSignedUrl(file: File): Promise<{ error?: string; warning?: string }> {
     const prepareRes = await fetch("/api/files/upload/prepare", {
@@ -93,6 +105,30 @@ const Dashboad = () => {
     const [uploading, setUploading] = useState(false);
     const [uploadError, setUploadError] = useState<string | null>(null);
     const [dragActive, setDragActive] = useState(false);
+    const [monthFilter, setMonthFilter] = useState("all");
+    const [collapsedMonths, setCollapsedMonths] = useState<Set<string>>(new Set());
+
+    const groupedFiles = useMemo(
+        () => (files ? groupFilesByMonth(files as DashboardFile[]) : []),
+        [files]
+    );
+
+    const visibleGroups = useMemo(
+        () =>
+            monthFilter === "all"
+                ? groupedFiles
+                : groupedFiles.filter((group) => group.monthKey === monthFilter),
+        [groupedFiles, monthFilter]
+    );
+
+    const toggleMonthFolder = useCallback((monthKey: string) => {
+        setCollapsedMonths((prev) => {
+            const next = new Set(prev);
+            if (next.has(monthKey)) next.delete(monthKey);
+            else next.add(monthKey);
+            return next;
+        });
+    }, []);
 
     const maxFileSize = usage?.maxFileSizeBytes ?? 10 * 1024 * 1024;
 
@@ -267,9 +303,30 @@ const Dashboad = () => {
 
             {/* File list */}
             <section>
-                <h2 className="mb-4 text-lg font-semibold text-foreground">
-                    {t("dashboard.filesPage.documentsTitle")}
-                </h2>
+                <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <h2 className="text-lg font-semibold text-foreground">
+                        {t("dashboard.filesPage.documentsTitle")}
+                    </h2>
+                    {!!files?.length && (
+                        <div className="relative inline-flex items-center">
+                            <Calendar className="pointer-events-none absolute left-2.5 h-4 w-4 text-muted-foreground" aria-hidden />
+                            <select
+                                value={monthFilter}
+                                onChange={(e) => setMonthFilter(e.target.value)}
+                                className="h-9 cursor-pointer appearance-none rounded-md border border-input bg-background pl-9 pr-8 text-sm font-medium text-foreground transition-colors hover:bg-accent/50 focus:outline-none focus:ring-1 focus:ring-ring"
+                                aria-label={t("dashboard.filesPage.filterByMonth")}
+                            >
+                                <option value="all">{t("dashboard.filesPage.allMonths")}</option>
+                                {groupedFiles.map(({ monthKey }) => (
+                                    <option key={monthKey} value={monthKey}>
+                                        {formatMonthLabel(monthKey, locale)}
+                                    </option>
+                                ))}
+                            </select>
+                            <span className="pointer-events-none absolute right-2 text-xs text-muted-foreground">▼</span>
+                        </div>
+                    )}
+                </div>
                 {isLoading ? (
                     <div className="flex items-center justify-center py-16">
                         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
@@ -285,59 +342,98 @@ const Dashboad = () => {
                         </CardContent>
                     </Card>
                 ) : (
-                    <ul className="grid gap-4 sm:grid-cols-2">
-                        {files.map((file: { id: string; name: string; userId: string; key: string; size: number; createdAt: string }) => (
-                            <li key={file.id}>
-                                <Card className="overflow-hidden transition-shadow hover:shadow-md">
-                                    <CardHeader className="flex flex-row items-start gap-3 pb-2">
-                                        <div className="rounded-lg bg-destructive/10 p-2">
-                                            <FileText className="h-5 w-5 text-destructive" />
+                    <div className="flex flex-col gap-6">
+                        {visibleGroups.map(({ monthKey, files: monthFiles }) => {
+                            const isExpanded = !collapsedMonths.has(monthKey);
+                            return (
+                                <div key={monthKey} className="overflow-hidden rounded-xl border border-border bg-card">
+                                    <button
+                                        type="button"
+                                        onClick={() => toggleMonthFolder(monthKey)}
+                                        className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50"
+                                        aria-expanded={isExpanded ? "true" : "false"}
+                                    >
+                                        <div className="rounded-lg bg-primary/10 p-2">
+                                            <Folder className="h-5 w-5 text-primary" />
                                         </div>
                                         <div className="min-w-0 flex-1">
-                                            <CardTitle className="truncate text-base font-medium">
-                                                {file.name}
-                                            </CardTitle>
-                                            <CardDescription className="mt-0.5 text-xs">
-                                                {formatFileSize(file.size)} • {formatFileDate(file.createdAt, locale)}
-                                            </CardDescription>
+                                            <p className="font-semibold text-foreground">
+                                                {formatMonthLabel(monthKey, locale)}
+                                            </p>
+                                            <p className="text-xs text-muted-foreground">
+                                                {t("dashboard.filesPage.documentsInMonth").replace(
+                                                    "{count}",
+                                                    String(monthFiles.length)
+                                                )}
+                                            </p>
                                         </div>
-                                    </CardHeader>
-                                    <CardContent className="flex flex-row items-center gap-2 pt-0">
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            className="text-foreground hover:bg-muted"
-                                            asChild
-                                        >
-                                            <Link
-                                                href={`/dashboard/preview/${file.id}`}
-                                                title={t("dashboard.filesPage.previewTitle")}
-                                            >
-                                                <Eye className="h-4 w-4" />
-                                            </Link>
-                                        </Button>
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                                            onClick={() => deleteFile.mutate({ id: file.id })}
-                                            disabled={deleteFile.isPending}
-                                        >
-                                            {deleteFile.isPending &&
-                                                deleteFile.variables?.id === file.id ? (
-                                                <Loader2 className="h-4 w-4 animate-spin" />
-                                            ) : (
-                                                <>
-                                                    <Trash2 className="mr-1.5 h-4 w-4" />
-                                                    {t("dashboard.filesPage.delete")}
-                                                </>
+                                        <ChevronDown
+                                            className={cn(
+                                                "h-5 w-5 shrink-0 text-muted-foreground transition-transform",
+                                                isExpanded && "rotate-180"
                                             )}
-                                        </Button>
-                                    </CardContent>
-                                </Card>
-                            </li>
-                        ))}
-                    </ul>
+                                        />
+                                    </button>
+                                    {isExpanded && (
+                                        <ul className="grid gap-4 border-t border-border p-4 sm:grid-cols-2">
+                                            {monthFiles.map((file) => (
+                                                <li key={file.id}>
+                                                    <Card className="overflow-hidden transition-shadow hover:shadow-md">
+                                                        <CardHeader className="flex flex-row items-start gap-3 pb-2">
+                                                            <div className="rounded-lg bg-destructive/10 p-2">
+                                                                <FileText className="h-5 w-5 text-destructive" />
+                                                            </div>
+                                                            <div className="min-w-0 flex-1">
+                                                                <CardTitle className="truncate text-base font-medium">
+                                                                    {file.name}
+                                                                </CardTitle>
+                                                                <CardDescription className="mt-0.5 text-xs">
+                                                                    {formatFileSize(file.size)} •{" "}
+                                                                    {formatFileDate(file.createdAt, locale)}
+                                                                </CardDescription>
+                                                            </div>
+                                                        </CardHeader>
+                                                        <CardContent className="flex flex-row items-center gap-2 pt-0">
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                className="text-foreground hover:bg-muted"
+                                                                asChild
+                                                            >
+                                                                <Link
+                                                                    href={`/dashboard/preview/${file.id}`}
+                                                                    title={t("dashboard.filesPage.previewTitle")}
+                                                                >
+                                                                    <Eye className="h-4 w-4" />
+                                                                </Link>
+                                                            </Button>
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                                                onClick={() => deleteFile.mutate({ id: file.id })}
+                                                                disabled={deleteFile.isPending}
+                                                            >
+                                                                {deleteFile.isPending &&
+                                                                deleteFile.variables?.id === file.id ? (
+                                                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                                                ) : (
+                                                                    <>
+                                                                        <Trash2 className="mr-1.5 h-4 w-4" />
+                                                                        {t("dashboard.filesPage.delete")}
+                                                                    </>
+                                                                )}
+                                                            </Button>
+                                                        </CardContent>
+                                                    </Card>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
                 )}
             </section>
         </main>

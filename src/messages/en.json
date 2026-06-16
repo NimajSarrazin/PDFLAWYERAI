@@ -106,6 +106,8 @@
   "dashboard": {
     "sidebar": {
       "myFiles": "My Files",
+      "editPdf": "Edit PDF",
+      "soon": "Soon",
       "profile": "Profile",
       "support": "Support",
       "accountFallback": "Account"
@@ -132,7 +134,10 @@
       "uploadsRemaining": "Remaining quota",
       "uploadsUnlimited": "Unlimited",
       "maxFileSize": "Max file size",
-      "totalDocuments": "Total documents"
+      "totalDocuments": "Total documents",
+      "filterByMonth": "Filter by month",
+      "allMonths": "All months",
+      "documentsInMonth": "{count} document(s)"
     },
     "profilePage": {
       "title": "Profile",
@@ -168,6 +173,18 @@
       "helpTitle": "Help",
       "helpDescription": "Check the help center for guides and FAQs, or reply to any confirmation email with your question.",
       "helpCenterLink": "Visit help center"
+    },
+    "editPdfPage": {
+      "title": "Edit & pre-fill PDF",
+      "subtitle": "Modify and fill in your PDF documents from your dashboard.",
+      "comingSoonBadge": "Coming soon",
+      "comingSoonTitle": "New feature on the way",
+      "description": "You will soon be able to edit your PDFs directly in the dashboard: update fields, pre-fill forms, and download the updated document.",
+      "featuresTitle": "What's coming",
+      "feature1": "Edit text and form fields in your PDFs",
+      "feature2": "Pre-fill documents with your saved information",
+      "feature3": "Download your updated PDF instantly",
+      "backToFiles": "In the meantime, manage your documents from"
     },
     "faqPage": {
       "title": "Help center",

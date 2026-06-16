@@ -105,10 +105,12 @@
   },
   "dashboard": {
     "sidebar": {
-      "myFiles": "My Files",
-      "profile": "Profile",
+      "myFiles": "Meine Dateien",
+      "editPdf": "PDF bearbeiten",
+      "soon": "Bald",
+      "profile": "Profil",
       "support": "Support",
-      "accountFallback": "Account"
+      "accountFallback": "Konto"
     },
     "filesPage": {
       "title": "My Files",
@@ -132,7 +134,10 @@
       "uploadsRemaining": "Remaining quota",
       "uploadsUnlimited": "Unlimited",
       "maxFileSize": "Max file size",
-      "totalDocuments": "Total documents"
+      "totalDocuments": "Total documents",
+      "filterByMonth": "Nach Monat filtern",
+      "allMonths": "Alle Monate",
+      "documentsInMonth": "{count} Dokument(e)"
     },
     "profilePage": {
       "title": "Profile",
@@ -168,6 +173,18 @@
       "helpTitle": "Help",
       "helpDescription": "Besuchen Sie das Hilfecenter für Anleitungen und FAQs, oder antworten Sie auf eine Bestätigungs-E-Mail mit Ihrer Frage.",
       "helpCenterLink": "Hilfecenter öffnen"
+    },
+    "editPdfPage": {
+      "title": "PDF bearbeiten & vorausfüllen",
+      "subtitle": "Bearbeiten und ausfüllen Sie Ihre PDF-Dokumente direkt im Dashboard.",
+      "comingSoonBadge": "Demnächst verfügbar",
+      "comingSoonTitle": "Neue Funktion in Kürze",
+      "description": "Bald können Sie Ihre PDFs direkt im Dashboard bearbeiten: Felder aktualisieren, Formulare vorausfüllen und das aktualisierte Dokument herunterladen.",
+      "featuresTitle": "Was kommt",
+      "feature1": "Text und Formularfelder in Ihren PDFs bearbeiten",
+      "feature2": "Dokumente mit gespeicherten Informationen vorausfüllen",
+      "feature3": "Aktualisiertes PDF sofort herunterladen",
+      "backToFiles": "Verwalten Sie Ihre Dokumente in der Zwischenzeit unter"
     },
     "faqPage": {
       "title": "Hilfecenter",
