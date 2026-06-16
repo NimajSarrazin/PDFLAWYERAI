@@ -47,6 +47,13 @@
     "startFreeTrial": "Essai gratuit",
     "getLifetimeAccess": "Accès à vie",
     "bestValue": "Meilleur rapport qualité-prix",
+    "monthlyAutoRenewNotice": "Les abonnements mensuels se renouvellent automatiquement sauf demande de rétractation avant échéance.",
+    "paymentMethodsTitle": "Moyens de paiement",
+    "paymentMethodsSubtitle": "Paiement sécurisé via Stripe avec options de portefeuille rapides.",
+    "payWithStripe": "Payer avec Stripe",
+    "payWithApplePay": "Apple Pay",
+    "payWithGooglePay": "Google Pay",
+    "paymentMethodsLegal": "La disponibilité d'Apple Pay et Google Pay dépend de votre appareil, navigateur et région.",
     "guarantee": "Tous les plans incluent une garantie satisfait ou remboursé 14 jours. Carte bancaire non requise pour Basic.",
     "plans": {
       "basic": {
@@ -93,5 +100,81 @@
   "common": {
     "brand": "PDF Lawyer",
     "brandHighlight": "AI"
+  },
+  "dashboard": {
+    "sidebar": {
+      "myFiles": "Mes fichiers",
+      "profile": "Profil",
+      "support": "Support",
+      "accountFallback": "Compte"
+    },
+    "filesPage": {
+      "title": "Mes fichiers",
+      "subtitle": "Téléversez vos PDF et gérez vos documents au même endroit.",
+      "uploadTitle": "Téléverser un PDF",
+      "uploading": "Téléversement...",
+      "dropzoneHint": "Déposez un PDF ici ou cliquez pour parcourir",
+      "dropzoneMeta": "Max 10 MB - PDF uniquement",
+      "documentsTitle": "Vos documents",
+      "emptyTitle": "Aucun fichier pour le moment",
+      "emptySubtitle": "Téléversez un PDF ci-dessus pour commencer.",
+      "previewTitle": "Aperçu",
+      "delete": "Supprimer",
+      "onlyPdfAllowed": "Seuls les fichiers PDF sont autorisés.",
+      "uploadFailed": "Échec du téléversement"
+    },
+    "profilePage": {
+      "title": "Profil",
+      "subtitle": "Les détails de votre compte et vos options de sécurité.",
+      "accountTitle": "Compte",
+      "accountDescription": "Le nom, l'email et le mot de passe sont gérés par votre fournisseur de connexion.",
+      "name": "Nom",
+      "email": "Email",
+      "password": "Mot de passe",
+      "passwordHelp": "Pour modifier votre mot de passe, utilisez le lien ci-dessous. Vous recevrez un code à usage unique par email pour le réinitialiser.",
+      "changePassword": "Changer le mot de passe",
+      "passwordFallback": "Déconnectez-vous puis utilisez \"Mot de passe oublié\" sur la page de connexion pour réinitialiser votre mot de passe.",
+      "subscription": {
+        "title": "Abonnement",
+        "description": "Gérez le renouvellement mensuel et votre préférence de rétractation.",
+        "monthlyPlanTitle": "Abonnement mensuel",
+        "monthlyPlanDescription": "Configurez ce qui se passe à la fin de votre période mensuelle.",
+        "monthlyLabel": "Renouvellement du plan mensuel",
+        "autoRenewLabel": "J'accepte que le renouvellement soit effectué automatiquement si je n'ai pas fait de demande de rétractation.",
+        "autoRenewHint": "Décochez pour arrêter le renouvellement automatique à la prochaine échéance mensuelle.",
+        "retractationNotice": "La demande de rétractation doit être faite avant la date de renouvellement pour éviter une nouvelle facturation.",
+        "save": "Enregistrer les préférences",
+        "saved": "Préférences enregistrées"
+      }
+    },
+    "supportPage": {
+      "title": "Support",
+      "subtitle": "Obtenez de l'aide ou contactez-nous.",
+      "contactTitle": "Contact",
+      "contactDescription": "Contactez-nous pour l'aide produit, la facturation ou vos retours.",
+      "email": "Email",
+      "emailResponseTime": "Nous répondons généralement sous 24 heures.",
+      "helpTitle": "Aide",
+      "helpDescription": "Consultez le centre d'aide pour les guides et FAQ, ou répondez à n'importe quel email de confirmation avec votre question."
+    },
+    "chat": {
+      "assistantWelcome": "Bonjour, je suis Lawyer AI, votre assistant juridique. J'analyse vos documents et vous fournis une analyse structurée : faits, droit applicable, risques, forces et faiblesses, et actions recommandées. Posez-moi vos questions sur ce document.",
+      "waitingIndexing": "En attente de l'indexation du document...",
+      "you": "Vous",
+      "inputPlaceholder": "En quoi puis-je vous aider ?",
+      "indexingInProgress": "Indexation en cours...",
+      "preparingAi": "Préparation de l'IA...",
+      "previousPage": "Page précédente",
+      "nextPage": "Page suivante",
+      "zoomOut": "Réduire",
+      "zoomIn": "Agrandir",
+      "enterFullscreen": "Plein écran",
+      "exitFullscreen": "Quitter le plein écran",
+      "pdfLoadError": "Impossible de charger le PDF",
+      "documentUrlUnavailable": "URL du document non disponible",
+      "indexingFailed": "Indexation échouée",
+      "connectionError": "Erreur de connexion",
+      "noExtractedText": "Aucun texte n'a pu être extrait de ce PDF (document scanné ou image)."
+    }
   }
 }

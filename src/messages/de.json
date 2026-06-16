@@ -93,5 +93,69 @@
   "common": {
     "brand": "PDF Lawyer",
     "brandHighlight": "AI"
+  },
+  "dashboard": {
+    "sidebar": {
+      "myFiles": "My Files",
+      "profile": "Profile",
+      "support": "Support",
+      "accountFallback": "Account"
+    },
+    "filesPage": {
+      "title": "My Files",
+      "subtitle": "Upload PDFs and manage your documents in one place.",
+      "uploadTitle": "Upload PDF",
+      "uploading": "Uploading...",
+      "dropzoneHint": "Drop a PDF here or click to browse",
+      "dropzoneMeta": "Max 10 MB - PDF only",
+      "documentsTitle": "Your documents",
+      "emptyTitle": "No files yet",
+      "emptySubtitle": "Upload a PDF above to get started.",
+      "previewTitle": "Preview",
+      "delete": "Delete",
+      "onlyPdfAllowed": "Only PDF files are allowed.",
+      "uploadFailed": "Upload failed"
+    },
+    "profilePage": {
+      "title": "Profile",
+      "subtitle": "Your account details and security options.",
+      "accountTitle": "Account",
+      "accountDescription": "Name, email, and password are managed by your sign-in provider.",
+      "name": "Name",
+      "email": "Email",
+      "password": "Password",
+      "passwordHelp": "To change your password, use the link below. You will receive a one-time code by email to reset it.",
+      "changePassword": "Change password",
+      "passwordFallback": "Sign out and use \"Forgot password\" on the sign-in page to reset your password."
+    },
+    "supportPage": {
+      "title": "Support",
+      "subtitle": "Get help or get in touch with us.",
+      "contactTitle": "Contact",
+      "contactDescription": "Reach out for product help, billing, or feedback.",
+      "email": "Email",
+      "emailResponseTime": "We typically respond within 24 hours.",
+      "helpTitle": "Help",
+      "helpDescription": "Check the help center for guides and FAQs, or reply to any confirmation email with your question."
+    },
+    "chat": {
+      "assistantWelcome": "Hello, I am Lawyer AI, your legal assistant. I analyze your documents and provide a structured legal review: facts, applicable law, risks, strengths and weaknesses, and recommended actions. Ask me your questions about this document.",
+      "waitingIndexing": "Waiting for document indexing...",
+      "you": "You",
+      "inputPlaceholder": "How can I help you?",
+      "indexingInProgress": "Indexing in progress...",
+      "preparingAi": "Preparing AI...",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "zoomOut": "Zoom out",
+      "zoomIn": "Zoom in",
+      "enterFullscreen": "Fullscreen",
+      "exitFullscreen": "Exit fullscreen",
+      "pdfLoadError": "Unable to load PDF",
+      "documentUrlUnavailable": "Document URL unavailable",
+      "indexingFailed": "Indexing failed",
+      "connectionError": "Connection error",
+      "noExtractedText": "No text could be extracted from this PDF (scanned document or image)."
+    }
   }
 }

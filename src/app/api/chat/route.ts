@@ -31,9 +31,10 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { fileId, messages } = body as {
+    const { fileId, messages, locale } = body as {
       fileId: string;
       messages: UIMessage[];
+      locale?: string;
     };
 
     if (!fileId || !messages?.length) {
@@ -71,7 +72,7 @@ export async function POST(req: Request) {
       .map((c) => `[Page ${c.pageNumber}]\n${c.content}`)
       .join("\n\n---\n\n");
 
-    const systemPrompt = buildDocumentLawyerPrompt(file.name, contextBlock);
+    const systemPrompt = buildDocumentLawyerPrompt(file.name, contextBlock, locale);
 
     const modelMessages = await convertToModelMessages(messages);
 

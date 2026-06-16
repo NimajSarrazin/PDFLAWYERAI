@@ -1,7 +1,7 @@
 import MaxWidthWrapper from "@/Components/MaxWidthWrapper";
 import Link from "next/link";
 import { buttonVariants } from "@/Components/ui/button";
-import { CheckIcon } from "lucide-react";
+import { CheckIcon, CreditCard, Wallet } from "lucide-react";
 import { cookies } from "next/headers";
 import { getTranslations, getMessages } from "@/lib/i18n";
 
@@ -113,6 +113,11 @@ export default async function PricingPage() {
                   </>
                 )}
               </div>
+              {plan.price.monthly !== null && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {t("pricing.monthlyAutoRenewNotice")}
+                </p>
+              )}
               <ul className="mt-8 space-y-4">
                 {plan.features.map((feature) => (
                   <li
@@ -141,6 +146,32 @@ export default async function PricingPage() {
             </Link>
           </div>
         ))}
+      </div>
+
+      <div className="mt-12 rounded-2xl border border-border bg-card p-6">
+        <h2 className="text-xl font-semibold text-foreground">
+          {t("pricing.paymentMethodsTitle")}
+        </h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {t("pricing.paymentMethodsSubtitle")}
+        </p>
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
+            <CreditCard className="h-4 w-4 text-pink-600" />
+            <span>{t("pricing.payWithStripe")}</span>
+          </div>
+          <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
+            <Wallet className="h-4 w-4 text-pink-600" />
+            <span>{t("pricing.payWithApplePay")}</span>
+          </div>
+          <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
+            <Wallet className="h-4 w-4 text-pink-600" />
+            <span>{t("pricing.payWithGooglePay")}</span>
+          </div>
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">
+          {t("pricing.paymentMethodsLegal")}
+        </p>
       </div>
 
       <p className="mt-12 text-center text-sm text-muted-foreground">

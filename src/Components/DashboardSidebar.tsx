@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { User, FileText, HelpCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { getTranslations } from "@/lib/i18n";
 
 type UserInfo = {
   id: string;
@@ -12,19 +14,21 @@ type UserInfo = {
   family_name?: string | null;
 };
 
-const navItems = [
-  { href: "/dashboard", label: "My Files", icon: FileText },
-  { href: "/dashboard/profile", label: "Profile", icon: User },
-  { href: "/dashboard/support", label: "Support", icon: HelpCircle },
-] as const;
-
 export function DashboardSidebar({ user }: { user: UserInfo }) {
   const pathname = usePathname();
+  const { locale } = useLanguage();
+  const t = getTranslations(locale);
+
+  const navItems = [
+    { href: "/dashboard", label: t("dashboard.sidebar.myFiles"), icon: FileText },
+    { href: "/dashboard/profile", label: t("dashboard.sidebar.profile"), icon: User },
+    { href: "/dashboard/support", label: t("dashboard.sidebar.support"), icon: HelpCircle },
+  ] as const;
 
   const displayName =
     [user.given_name, user.family_name].filter(Boolean).join(" ") ||
     user.email ||
-    "Account";
+    t("dashboard.sidebar.accountFallback");
 
   return (
     <aside className="flex w-56 shrink-0 flex-col border-r border-border bg-card">

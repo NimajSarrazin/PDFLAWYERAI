@@ -6,22 +6,28 @@ import {
   CardTitle,
 } from "@/Components/ui/card";
 import { Mail, MessageCircle } from "lucide-react";
+import { cookies } from "next/headers";
+import { getTranslations } from "@/lib/i18n";
 
-export default function SupportPage() {
+export default async function SupportPage() {
+  const cookieStore = await cookies();
+  const locale = (cookieStore.get("locale")?.value ?? "en") as string;
+  const t = getTranslations(locale);
+
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 md:p-10">
       <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-        Support
+        {t("dashboard.supportPage.title")}
       </h1>
       <p className="mt-1 text-muted-foreground">
-        Get help or get in touch with us.
+        {t("dashboard.supportPage.subtitle")}
       </p>
 
       <Card className="mt-8">
         <CardHeader>
-          <CardTitle>Contact</CardTitle>
+          <CardTitle>{t("dashboard.supportPage.contactTitle")}</CardTitle>
           <CardDescription>
-            Reach out for product help, billing, or feedback.
+            {t("dashboard.supportPage.contactDescription")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -30,7 +36,7 @@ export default function SupportPage() {
               <Mail className="h-5 w-5 text-muted-foreground" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-muted-foreground">Email</p>
+              <p className="text-sm font-medium text-muted-foreground">{t("dashboard.supportPage.email")}</p>
               <p className="mt-0.5 text-foreground">
                 <a
                   href="mailto:support@pdflawyerai.com"
@@ -40,7 +46,7 @@ export default function SupportPage() {
                 </a>
               </p>
               <p className="mt-1 text-sm text-muted-foreground">
-                We typically respond within 24 hours.
+                {t("dashboard.supportPage.emailResponseTime")}
               </p>
             </div>
           </div>
@@ -50,10 +56,9 @@ export default function SupportPage() {
               <MessageCircle className="h-5 w-5 text-muted-foreground" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-muted-foreground">Help</p>
+              <p className="text-sm font-medium text-muted-foreground">{t("dashboard.supportPage.helpTitle")}</p>
               <p className="mt-0.5 text-sm text-muted-foreground">
-                Check the help center for guides and FAQs, or reply to any
-                confirmation email with your question.
+                {t("dashboard.supportPage.helpDescription")}
               </p>
             </div>
           </div>

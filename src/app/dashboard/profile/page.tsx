@@ -8,10 +8,16 @@ import {
 } from "@/Components/ui/card";
 import { Button } from "@/Components/ui/button";
 import { KeyRound, Mail, User } from "lucide-react";
+import { cookies } from "next/headers";
+import { getTranslations } from "@/lib/i18n";
+import SubscriptionRetractionSettings from "@/Components/SubscriptionRetractionSettings";
 
 const kindeIssuerUrl = process.env.KINDE_ISSUER_URL ?? "";
 
 export default async function ProfilePage() {
+  const cookieStore = await cookies();
+  const locale = (cookieStore.get("locale")?.value ?? "en") as string;
+  const t = getTranslations(locale);
   const { getUser } = await getKindeServerSession();
   const user = await getUser();
   if (!user) return null;
@@ -28,17 +34,17 @@ export default async function ProfilePage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-8 md:p-10">
       <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-        Profile
+        {t("dashboard.profilePage.title")}
       </h1>
       <p className="mt-1 text-muted-foreground">
-        Your account details and security options.
+        {t("dashboard.profilePage.subtitle")}
       </p>
 
       <Card className="mt-8">
         <CardHeader>
-          <CardTitle>Account</CardTitle>
+          <CardTitle>{t("dashboard.profilePage.accountTitle")}</CardTitle>
           <CardDescription>
-            Name, email, and password are managed by your sign-in provider.
+            {t("dashboard.profilePage.accountDescription")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -47,7 +53,7 @@ export default async function ProfilePage() {
               <User className="h-5 w-5 text-muted-foreground" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-muted-foreground">Name</p>
+              <p className="text-sm font-medium text-muted-foreground">{t("dashboard.profilePage.name")}</p>
               <p className="mt-0.5 truncate text-foreground">{displayName}</p>
             </div>
           </div>
@@ -57,7 +63,7 @@ export default async function ProfilePage() {
               <Mail className="h-5 w-5 text-muted-foreground" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-muted-foreground">Email</p>
+              <p className="text-sm font-medium text-muted-foreground">{t("dashboard.profilePage.email")}</p>
               <p className="mt-0.5 truncate text-foreground">
                 {user.email ?? "—"}
               </p>
@@ -70,11 +76,10 @@ export default async function ProfilePage() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium text-muted-foreground">
-                Password
+                {t("dashboard.profilePage.password")}
               </p>
               <p className="mt-0.5 text-sm text-muted-foreground">
-                To change your password, use the link below. You’ll receive a
-                one-time code by email to reset it.
+                {t("dashboard.profilePage.passwordHelp")}
               </p>
               {changePasswordUrl ? (
                 <Button variant="outline" size="sm" className="mt-3" asChild>
@@ -83,17 +88,37 @@ export default async function ProfilePage() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    Change password
+                    {t("dashboard.profilePage.changePassword")}
                   </a>
                 </Button>
               ) : (
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Sign out and use “Forgot password” on the sign-in page to reset
-                  your password.
+                  {t("dashboard.profilePage.passwordFallback")}
                 </p>
               )}
             </div>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>{t("dashboard.profilePage.subscription.title")}</CardTitle>
+          <CardDescription>
+            {t("dashboard.profilePage.subscription.description")}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SubscriptionRetractionSettings
+            title={t("dashboard.profilePage.subscription.monthlyPlanTitle")}
+            description={t("dashboard.profilePage.subscription.monthlyPlanDescription")}
+            monthlyLabel={t("dashboard.profilePage.subscription.monthlyLabel")}
+            autoRenewLabel={t("dashboard.profilePage.subscription.autoRenewLabel")}
+            autoRenewHint={t("dashboard.profilePage.subscription.autoRenewHint")}
+            retractationNotice={t("dashboard.profilePage.subscription.retractationNotice")}
+            saveLabel={t("dashboard.profilePage.subscription.save")}
+            savedLabel={t("dashboard.profilePage.subscription.saved")}
+          />
         </CardContent>
       </Card>
     </div>

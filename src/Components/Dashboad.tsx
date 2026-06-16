@@ -23,6 +23,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { getTranslations } from "@/lib/i18n";
 
 function formatSize(bytes: number): string {
     if (bytes < 1024) return `${bytes} B`;
@@ -38,6 +40,8 @@ function formatDate(d: Date | string): string {
 }
 
 const Dashboad = () => {
+    const { locale } = useLanguage();
+    const t = getTranslations(locale);
     const router = useRouter();
     const queryClient = useQueryClient();
     const { data: files, isLoading, isError, error } = trpc.getFiles.useQuery();
@@ -59,7 +63,7 @@ const Dashboad = () => {
     const doUpload = useCallback(
         async (file: File) => {
             if (!file.name.toLowerCase().endsWith(".pdf")) {
-                setUploadError("Only PDF files are allowed.");
+                setUploadError(t("dashboard.filesPage.onlyPdfAllowed"));
                 return;
             }
             setUploadError(null);
@@ -73,7 +77,7 @@ const Dashboad = () => {
                 });
                 const json = await res.json().catch(() => ({}));
                 if (!res.ok) {
-                    setUploadError(json.error || "Upload failed");
+                    setUploadError(json.error || t("dashboard.filesPage.uploadFailed"));
                     return;
                 }
                 if (json.warning) setUploadError(json.warning);
@@ -82,7 +86,7 @@ const Dashboad = () => {
                 setUploading(false);
             }
         },
-        [queryClient]
+        [queryClient, t]
     );
 
     const onDrop = useCallback(
@@ -118,17 +122,17 @@ const Dashboad = () => {
         <main className="mx-auto max-w-5xl px-4 py-8 md:p-10">
             <div className="mb-10">
                 <h1 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl">
-                    My Files
+                    {t("dashboard.filesPage.title")}
                 </h1>
                 <p className="mt-1 text-muted-foreground">
-                    Upload PDFs and manage your documents in one place.
+                    {t("dashboard.filesPage.subtitle")}
                 </p>
             </div>
 
             {/* Upload PDF section */}
             <section className="mb-12">
                 <h2 className="mb-3 text-lg font-semibold text-foreground">
-                    Upload PDF
+                    {t("dashboard.filesPage.uploadTitle")}
                 </h2>
                 <div
                     onDrop={onDrop}
@@ -159,11 +163,11 @@ const Dashboad = () => {
                         )}
                         <span className="text-center font-medium text-foreground">
                             {uploading
-                                ? "Uploading…"
-                                : "Drop a PDF here or click to browse"}
+                                ? t("dashboard.filesPage.uploading")
+                                : t("dashboard.filesPage.dropzoneHint")}
                         </span>
                         <span className="text-sm text-muted-foreground">
-                            Max 10 MB • PDF only
+                            {t("dashboard.filesPage.dropzoneMeta")}
                         </span>
                     </label>
                     {uploadError && (
@@ -178,7 +182,7 @@ const Dashboad = () => {
             {/* File list */}
             <section>
                 <h2 className="mb-4 text-lg font-semibold text-foreground">
-                    Your documents
+                    {t("dashboard.filesPage.documentsTitle")}
                 </h2>
                 {isLoading ? (
                     <div className="flex items-center justify-center py-16">
@@ -188,9 +192,9 @@ const Dashboad = () => {
                     <Card className="border-dashed">
                         <CardContent className="flex flex-col items-center justify-center py-16">
                             <Inbox className="mb-3 h-12 w-12 text-muted-foreground" />
-                            <p className="text-muted-foreground">No files yet</p>
+                            <p className="text-muted-foreground">{t("dashboard.filesPage.emptyTitle")}</p>
                             <p className="mt-1 text-sm text-muted-foreground">
-                                Upload a PDF above to get started.
+                                {t("dashboard.filesPage.emptySubtitle")}
                             </p>
                         </CardContent>
                     </Card>
@@ -221,7 +225,7 @@ const Dashboad = () => {
                                         >
                                             <Link
                                                 href={`/dashboard/preview/${file.id}`}
-                                                title="Preview"
+                                                title={t("dashboard.filesPage.previewTitle")}
                                             >
                                                 <Eye className="h-4 w-4" />
                                             </Link>
@@ -239,7 +243,7 @@ const Dashboad = () => {
                                             ) : (
                                                 <>
                                                     <Trash2 className="mr-1.5 h-4 w-4" />
-                                                    Delete
+                                                    {t("dashboard.filesPage.delete")}
                                                 </>
                                             )}
                                         </Button>

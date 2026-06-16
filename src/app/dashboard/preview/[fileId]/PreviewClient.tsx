@@ -23,13 +23,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { getTranslations } from "@/lib/i18n";
 
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 2;
 const ZOOM_STEP = 0.25;
-
-const ASSISTANT_WELCOME =
-  "Bonjour, je suis Lawyer AI, votre assistant juridique. J'analyse vos documents et vous fournis une analyse structurée : faits, droit applicable, risques, forces/faiblesses et actions recommandées. Posez-moi vos questions sur ce document.";
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
@@ -42,6 +41,8 @@ export default function PreviewClient({
   fileName: string;
   pdfUrl: string;
 }) {
+  const { locale } = useLanguage();
+  const t = getTranslations(locale);
   const [numPages, setNumPages] = useState<number>(0);
   const [pageNumber, setPageNumber] = useState(1);
   const [scale, setScale] = useState(1);
@@ -60,7 +61,7 @@ export default function PreviewClient({
   const { messages, sendMessage, status } = useChat({
     transport: new DefaultChatTransport({
       api: "/api/chat",
-      body: { fileId },
+      body: { fileId, locale },
       credentials: "include",
     }),
   });
@@ -92,7 +93,7 @@ export default function PreviewClient({
       if (res.ok) {
         if (typeof json.chunksCount === "number" && json.chunksCount === 0) {
           setProcessError(
-            "Aucun texte n'a pu être extrait de ce PDF (document scanné ou image)."
+            t("dashboard.chat.noExtractedText")
           );
           return;
         }
@@ -102,14 +103,14 @@ export default function PreviewClient({
         setProcessDone(true);
         await utils.getFileProcessed.invalidate({ id: fileId });
       } else {
-        setProcessError(json.error || "Indexation échouée");
+        setProcessError(json.error || t("dashboard.chat.indexingFailed"));
       }
     } catch {
-      setProcessError("Erreur de connexion");
+      setProcessError(t("dashboard.chat.connectionError"));
     } finally {
       setProcessing(false);
     }
-  }, [fileId, processing, utils]);
+  }, [fileId, processing, t, utils]);
 
   useEffect(() => {
     if (processed?.chunksCount) {
@@ -167,10 +168,10 @@ export default function PreviewClient({
             ) : processing ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                Indexation en cours…
+                {t("dashboard.chat.indexingInProgress")}
               </>
             ) : (
-              "Préparation de l'IA…"
+              t("dashboard.chat.preparingAi")
             )}
           </span>
         )}
@@ -194,7 +195,7 @@ export default function PreviewClient({
                     className="h-8 w-8"
                     disabled={pageNumber <= 1}
                     onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
-                    aria-label="Page précédente"
+                    aria-label={t("dashboard.chat.previousPage")}
                   >
                     <ChevronUp className="h-4 w-4" />
                   </Button>
@@ -207,7 +208,7 @@ export default function PreviewClient({
                     className="h-8 w-8"
                     disabled={pageNumber >= numPages}
                     onClick={() => setPageNumber((p) => Math.min(numPages, p + 1))}
-                    aria-label="Page suivante"
+                    aria-label={t("dashboard.chat.nextPage")}
                   >
                     <ChevronDown className="h-4 w-4" />
                   </Button>
@@ -222,7 +223,7 @@ export default function PreviewClient({
                 className="h-8 w-8"
                 disabled={scale <= MIN_ZOOM}
                 onClick={zoomOut}
-                aria-label="Réduire"
+                aria-label={t("dashboard.chat.zoomOut")}
               >
                 <ZoomOut className="h-4 w-4" />
               </Button>
@@ -235,7 +236,7 @@ export default function PreviewClient({
                 className="h-8 w-8"
                 disabled={scale >= MAX_ZOOM}
                 onClick={zoomIn}
-                aria-label="Agrandir"
+                aria-label={t("dashboard.chat.zoomIn")}
               >
                 <ZoomIn className="h-4 w-4" />
               </Button>
@@ -247,7 +248,7 @@ export default function PreviewClient({
                 size="icon"
                 className="h-8 w-8"
                 onClick={toggleFullscreen}
-                aria-label={isFullscreen ? "Quitter le plein écran" : "Plein écran"}
+                aria-label={isFullscreen ? t("dashboard.chat.exitFullscreen") : t("dashboard.chat.enterFullscreen")}
               >
                 {isFullscreen ? (
                   <Minimize2 className="h-4 w-4" />
@@ -269,7 +270,7 @@ export default function PreviewClient({
                 }
                 error={
                   <div className="py-12 text-center text-sm text-destructive">
-                    Impossible de charger le PDF
+                    {t("dashboard.chat.pdfLoadError")}
                   </div>
                 }
               >
@@ -283,7 +284,7 @@ export default function PreviewClient({
               </Document>
             ) : (
               <div className="py-12 text-center text-sm text-muted-foreground">
-                URL du document non disponible
+                {t("dashboard.chat.documentUrlUnavailable")}
               </div>
             )}
           </div>
@@ -301,9 +302,9 @@ export default function PreviewClient({
                   </span>
                   <div className="rounded-2xl rounded-tl-sm bg-primary/10 px-4 py-3 text-sm text-foreground">
                     {chatReady ? (
-                      ASSISTANT_WELCOME
+                      t("dashboard.chat.assistantWelcome")
                     ) : (
-                      <>En attente de l&apos;indexation du document…</>
+                      <>{t("dashboard.chat.waitingIndexing")}</>
                     )}
                   </div>
                 </div>
@@ -324,7 +325,7 @@ export default function PreviewClient({
                         msg.role === "user" && "text-right"
                       )}
                     >
-                      {msg.role === "user" ? "Vous" : "Lawyer AI"}
+                      {msg.role === "user" ? t("dashboard.chat.you") : "Lawyer AI"}
                     </span>
                     <div
                       className={cn(
@@ -374,7 +375,7 @@ export default function PreviewClient({
                 <Input
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="En quoi puis-je vous aider ?"
+                  placeholder={t("dashboard.chat.inputPlaceholder")}
                   disabled={!chatReady || isChatBusy}
                   className="flex-1"
                 />

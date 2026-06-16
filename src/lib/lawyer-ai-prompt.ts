@@ -257,12 +257,20 @@ Rules for this session:
 
 export function buildDocumentLawyerPrompt(
   fileName: string,
-  contextBlock: string
+  contextBlock: string,
+  preferredLocale?: string
 ): string {
+  const localeInstruction =
+    preferredLocale === "fr"
+      ? "Preferred UI language: French. If the user language is unclear, default to French."
+      : "Preferred UI language: English. If the user language is unclear, default to English.";
+
   if (!contextBlock) {
     return `${LAWYER_AI_SYSTEM_PROMPT}
 
 ${DOCUMENT_ANALYSIS_MODE}
+
+${localeInstruction}
 
 ACTIVE DOCUMENT: "${fileName}"
 
@@ -272,6 +280,8 @@ The document is loaded but no extractable text was found (likely a scanned PDF o
   return `${LAWYER_AI_SYSTEM_PROMPT}
 
 ${DOCUMENT_ANALYSIS_MODE}
+
+${localeInstruction}
 
 ACTIVE DOCUMENT: "${fileName}"
 
