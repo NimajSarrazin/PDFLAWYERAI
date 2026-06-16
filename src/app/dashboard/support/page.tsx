@@ -5,9 +5,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/Components/ui/card";
-import { Mail, MessageCircle } from "lucide-react";
-import { cookies } from "next/headers";
 import { getTranslations } from "@/lib/i18n";
+import { Mail, MessageCircle } from "lucide-react";
+import Link from "next/link";
+import { cookies } from "next/headers";
 
 export default async function SupportPage() {
   const cookieStore = await cookies();
@@ -60,6 +61,12 @@ export default async function SupportPage() {
               <p className="mt-0.5 text-sm text-muted-foreground">
                 {t("dashboard.supportPage.helpDescription")}
               </p>
+              <Link
+                href="/dashboard/faq"
+                className="mt-2 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {t("dashboard.supportPage.helpCenterLink")}
+              </Link>
             </div>
           </div>
         </CardContent>
