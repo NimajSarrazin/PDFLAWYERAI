@@ -10,6 +10,74 @@ import { db } from "@/db";
 const CHUNK_SIZE = 800;
 const CHUNK_OVERLAP = 150;
 const TOP_K = 10;
+const STOP_WORDS = new Set([
+  "alors",
+  "au",
+  "aucun",
+  "aussi",
+  "autre",
+  "avant",
+  "avec",
+  "avoir",
+  "car",
+  "ce",
+  "cela",
+  "ces",
+  "cet",
+  "cette",
+  "comme",
+  "dans",
+  "de",
+  "des",
+  "du",
+  "elle",
+  "en",
+  "est",
+  "et",
+  "eux",
+  "il",
+  "je",
+  "la",
+  "le",
+  "les",
+  "leur",
+  "lui",
+  "ma",
+  "mais",
+  "me",
+  "mes",
+  "moi",
+  "mon",
+  "ne",
+  "nos",
+  "notre",
+  "nous",
+  "on",
+  "ou",
+  "par",
+  "pas",
+  "pour",
+  "qu",
+  "que",
+  "qui",
+  "sa",
+  "se",
+  "ses",
+  "si",
+  "son",
+  "sur",
+  "ta",
+  "te",
+  "tes",
+  "toi",
+  "ton",
+  "tu",
+  "un",
+  "une",
+  "vos",
+  "votre",
+  "vous",
+]);
 
 export interface PdfChunkWithPage {
   content: string;
@@ -59,15 +127,25 @@ export function chunkPages(
 /**
  * Score a chunk by how many query words (min 2 chars) appear in content.
  */
+function normalizeText(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+function tokenize(text: string): string[] {
+  return normalizeText(text)
+    .split(/[^\p{L}\p{N}]+/u)
+    .map((w) => w.trim())
+    .filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
+}
+
 function scoreChunk(content: string, queryText: string): number {
-  const words = queryText
-    .toLowerCase()
-    .split(/\s+/)
-    .map((w) => w.replace(/\W/g, ""))
-    .filter((w) => w.length >= 2);
+  const words = tokenize(queryText);
   if (words.length === 0) return 0;
-  const lower = content.toLowerCase();
-  return words.filter((w) => lower.includes(w)).length;
+  const normalizedContent = normalizeText(content);
+  return words.filter((w) => normalizedContent.includes(w)).length;
 }
 
 /**
@@ -89,11 +167,15 @@ export async function retrieveChunks(
   }));
 
   scored.sort((a, b) => b.score - a.score);
-  return scored.slice(0, TOP_K).map(({ content, pageNumber, score }) => ({
+  const queryTermsCount = Math.max(1, tokenize(queryText).length);
+  return scored
+    .filter((c) => c.score > 0)
+    .slice(0, TOP_K)
+    .map(({ content, pageNumber, score }) => ({
     content,
     pageNumber,
-    score: score / Math.max(1, queryText.split(/\s+/).length),
-  }));
+    score: score / queryTermsCount,
+    }));
 }
 
 /**

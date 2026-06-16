@@ -21,7 +21,10 @@ RÈGLES STRICTES (NON NÉGOCIABLES):
 - Reste factuel, neutre et professionnel.`;
 
 function getTextFromUIMessage(m: UIMessage): string {
-  if (!m.parts) return "";
+  if (typeof m.content === "string" && m.content.trim().length > 0) {
+    return m.content;
+  }
+  if (!m.parts || m.parts.length === 0) return "";
   return m.parts
     .filter((p): p is { type: "text"; text: string } => p.type === "text")
     .map((p) => p.text)
