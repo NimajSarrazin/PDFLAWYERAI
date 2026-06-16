@@ -123,7 +123,16 @@
       "previewTitle": "Preview",
       "delete": "Delete",
       "onlyPdfAllowed": "Only PDF files are allowed.",
-      "uploadFailed": "Upload failed"
+      "uploadFailed": "Upload failed",
+      "quotaExceeded": "Monthly upload quota reached. Upgrade your plan to upload more PDFs.",
+      "fileTooLarge": "File is too large for your subscription plan.",
+      "usageTitle": "Usage",
+      "planLabel": "Plan",
+      "uploadsThisMonth": "Uploads this month",
+      "uploadsRemaining": "Remaining quota",
+      "uploadsUnlimited": "Unlimited",
+      "maxFileSize": "Max file size",
+      "totalDocuments": "Total documents"
     },
     "profilePage": {
       "title": "Profile",

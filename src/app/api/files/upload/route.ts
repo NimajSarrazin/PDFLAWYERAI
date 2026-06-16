@@ -2,9 +2,9 @@ import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { supabase, supabaseAdmin } from "@/lib/supabase";
+import { validateUpload } from "@/lib/subscription";
 
 const BUCKET = "files";
-const MAX_SIZE = 10 * 1024 * 1024; // 10MB
 
 function sanitize(name: string): string {
   return name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 200);
@@ -27,16 +27,17 @@ export async function POST(req: Request) {
       );
     }
 
-    if (file.size > MAX_SIZE) {
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
       return NextResponse.json(
-        { error: "File too large (max 10MB)" },
+        { error: "Only PDF files are allowed" },
         { status: 400 }
       );
     }
 
-    if (!file.name.toLowerCase().endsWith(".pdf")) {
+    const validation = await validateUpload(user.id, file.size);
+    if (!validation.ok) {
       return NextResponse.json(
-        { error: "Only PDF files are allowed" },
+        { error: validation.error, code: validation.code },
         { status: 400 }
       );
     }

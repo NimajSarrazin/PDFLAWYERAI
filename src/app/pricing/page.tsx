@@ -5,7 +5,7 @@ import { CheckIcon, CreditCard, Wallet } from "lucide-react";
 import { cookies } from "next/headers";
 import { getTranslations, getMessages } from "@/lib/i18n";
 
-type PriceInterval = "week" | "month" | "one-time";
+type PriceInterval = "month" | "one-time";
 
 const planConfigs = [
   {
@@ -19,7 +19,7 @@ const planConfigs = [
   },
   {
     key: "pro" as const,
-    price: { amount: 1, interval: "week" as PriceInterval },
+    price: { amount: 5, interval: "month" as PriceInterval, altWeeklyAmount: 1 },
     planId: "pro_monthly",
     ctaKey: "startFreeTrial" as const,
     href: "/checkout?plan=pro_monthly",
@@ -100,16 +100,14 @@ export default async function PricingPage() {
                 <span className="text-muted-foreground">
                   {plan.price.interval === "one-time"
                     ? ` ${t("pricing.oneTime")}`
-                    : plan.price.interval === "week"
-                      ? t("pricing.perWeek")
-                      : t("pricing.perMonth")}
+                    : t("pricing.perMonth")}
                 </span>
+                {"altWeeklyAmount" in plan.price && (
+                  <span className="ml-2 text-sm text-muted-foreground">
+                    {t("pricing.orPerYear")} {plan.price.altWeeklyAmount}€{t("pricing.perWeek")}
+                  </span>
+                )}
               </div>
-              {plan.price.interval === "week" && (
-                <p className="mt-2 text-xs text-muted-foreground">
-                  {t("pricing.weeklyAutoRenewNotice")}
-                </p>
-              )}
               {plan.price.interval === "month" && plan.price.amount > 0 && (
                 <p className="mt-2 text-xs text-muted-foreground">
                   {t("pricing.monthlyAutoRenewNotice")}

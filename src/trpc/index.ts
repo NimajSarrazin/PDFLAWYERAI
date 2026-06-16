@@ -3,6 +3,7 @@ import { router, publicProcedure, protectedProcedure } from './trpc';
 import { TRPCError } from '@trpc/server';
 import { db } from '@/db';
 import { supabase, supabaseAdmin } from '@/lib/supabase';
+import { getUserUsage, formatFileSize } from '@/lib/subscription';
 
 export const appRouter = router({
   authCallback: publicProcedure.query(async () => {
@@ -45,6 +46,21 @@ export const appRouter = router({
       orderBy: { createdAt: 'desc' },
     });
     return files;
+  }),
+
+  getUsage: protectedProcedure.query(async ({ ctx }) => {
+    const usage = await getUserUsage(ctx.userId);
+    return {
+      planTier: usage.plan.tier,
+      planName: usage.plan.name,
+      maxFileSizeBytes: usage.plan.maxFileSizeBytes,
+      maxFileSizeLabel: formatFileSize(usage.plan.maxFileSizeBytes),
+      maxUploadsPerMonth: usage.plan.maxUploadsPerMonth,
+      uploadsThisMonth: usage.uploadsThisMonth,
+      uploadsRemaining: usage.uploadsRemaining,
+      totalDocuments: usage.totalDocuments,
+      canUpload: usage.canUpload,
+    };
   }),
 
   getFile: protectedProcedure

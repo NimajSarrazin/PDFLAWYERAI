@@ -38,11 +38,21 @@ export async function POST(req: Request) {
             : null;
 
         if (userId) {
+          let periodEnd: Date | undefined;
+          if (planId === "pro_monthly") {
+            periodEnd = new Date();
+            periodEnd.setMonth(periodEnd.getMonth() + 1);
+          } else if (planId === "pro_yearly") {
+            periodEnd = new Date();
+            periodEnd.setFullYear(periodEnd.getFullYear() + 1);
+          }
+
           await db.user.update({
             where: { id: userId },
             data: {
               stripeCustomerId: customerId ?? undefined,
               stripePriceId: planId ?? undefined,
+              stripeCurrentPeriodEnd: periodEnd ?? null,
             },
           });
         }

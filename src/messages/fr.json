@@ -123,7 +123,16 @@
       "previewTitle": "Aperçu",
       "delete": "Supprimer",
       "onlyPdfAllowed": "Seuls les fichiers PDF sont autorisés.",
-      "uploadFailed": "Échec du téléversement"
+      "uploadFailed": "Échec du téléversement",
+      "quotaExceeded": "Quota mensuel atteint. Passez à un plan supérieur pour téléverser plus de PDF.",
+      "fileTooLarge": "Fichier trop volumineux pour votre abonnement.",
+      "usageTitle": "Utilisation",
+      "planLabel": "Abonnement",
+      "uploadsThisMonth": "Téléversements ce mois-ci",
+      "uploadsRemaining": "Quota restant",
+      "uploadsUnlimited": "Illimité",
+      "maxFileSize": "Taille max. par fichier",
+      "totalDocuments": "Documents au total"
     },
     "profilePage": {
       "title": "Profil",

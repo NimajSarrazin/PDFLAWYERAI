@@ -12,9 +12,9 @@ type BillingPlan = {
 const plans: Record<BillingPlanId, BillingPlan> = {
   pro_monthly: {
     id: "pro_monthly",
-    name: "Pro Weekly",
-    description: "Full access to PDF Lawyer AI billed weekly.",
-    amount: 100,
+    name: "Pro Monthly",
+    description: "Full access to PDF Lawyer AI billed monthly.",
+    amount: 500,
     currency: "eur",
     mode: "payment",
   },

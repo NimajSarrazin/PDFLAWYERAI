@@ -39,12 +39,58 @@ function formatDate(d: Date | string): string {
     }).format(new Date(d));
 }
 
+async function uploadViaSignedUrl(file: File): Promise<{ error?: string; warning?: string }> {
+    const prepareRes = await fetch("/api/files/upload/prepare", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fileName: file.name, fileSize: file.size }),
+    });
+    const prepareJson = await prepareRes.json().catch(() => ({}));
+    if (!prepareRes.ok) {
+        return { error: prepareJson.error || "Upload failed" };
+    }
+
+    if (prepareJson.direct) {
+        const form = new FormData();
+        form.append("file", file);
+        const res = await fetch("/api/files/upload", { method: "POST", body: form });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) return { error: json.error || "Upload failed" };
+        return { warning: json.warning };
+    }
+
+    const putRes = await fetch(prepareJson.signedUrl, {
+        method: "PUT",
+        body: file,
+        headers: { "Content-Type": "application/pdf" },
+    });
+    if (!putRes.ok) {
+        return { error: "Upload failed" };
+    }
+
+    const completeRes = await fetch("/api/files/upload/complete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            key: prepareJson.key,
+            fileName: prepareJson.fileName,
+            fileSize: file.size,
+        }),
+    });
+    const completeJson = await completeRes.json().catch(() => ({}));
+    if (!completeRes.ok) {
+        return { error: completeJson.error || "Upload failed" };
+    }
+    return { warning: completeJson.warning };
+}
+
 const Dashboad = () => {
     const { locale } = useLanguage();
     const t = getTranslations(locale);
     const router = useRouter();
     const queryClient = useQueryClient();
     const { data: files, isLoading, isError, error } = trpc.getFiles.useQuery();
+    const { data: usage } = trpc.getUsage.useQuery();
     useEffect(() => {
         if (isError && error?.data?.code === "UNAUTHORIZED") {
             router.push("/sign-in");
@@ -60,33 +106,37 @@ const Dashboad = () => {
     const [uploadError, setUploadError] = useState<string | null>(null);
     const [dragActive, setDragActive] = useState(false);
 
+    const maxFileSize = usage?.maxFileSizeBytes ?? 10 * 1024 * 1024;
+
     const doUpload = useCallback(
         async (file: File) => {
             if (!file.name.toLowerCase().endsWith(".pdf")) {
                 setUploadError(t("dashboard.filesPage.onlyPdfAllowed"));
                 return;
             }
+            if (file.size > maxFileSize) {
+                setUploadError(t("dashboard.filesPage.fileTooLarge"));
+                return;
+            }
+            if (usage && !usage.canUpload) {
+                setUploadError(t("dashboard.filesPage.quotaExceeded"));
+                return;
+            }
             setUploadError(null);
             setUploading(true);
             try {
-                const form = new FormData();
-                form.append("file", file);
-                const res = await fetch("/api/files/upload", {
-                    method: "POST",
-                    body: form,
-                });
-                const json = await res.json().catch(() => ({}));
-                if (!res.ok) {
-                    setUploadError(json.error || t("dashboard.filesPage.uploadFailed"));
+                const result = await uploadViaSignedUrl(file);
+                if (result.error) {
+                    setUploadError(result.error);
                     return;
                 }
-                if (json.warning) setUploadError(json.warning);
+                if (result.warning) setUploadError(result.warning);
                 void queryClient.invalidateQueries();
             } finally {
                 setUploading(false);
             }
         },
-        [queryClient, t]
+        [queryClient, t, maxFileSize, usage]
     );
 
     const onDrop = useCallback(
@@ -118,6 +168,10 @@ const Dashboad = () => {
         [doUpload]
     );
 
+    const dropzoneMeta = usage
+        ? `${t("dashboard.filesPage.maxFileSize")}: ${usage.maxFileSizeLabel} - PDF`
+        : t("dashboard.filesPage.dropzoneMeta");
+
     return (
         <main className="mx-auto max-w-5xl px-4 py-8 md:p-10">
             <div className="mb-10">
@@ -128,6 +182,48 @@ const Dashboad = () => {
                     {t("dashboard.filesPage.subtitle")}
                 </p>
             </div>
+
+            {usage && (
+                <section className="mb-8">
+                    <h2 className="mb-3 text-lg font-semibold text-foreground">
+                        {t("dashboard.filesPage.usageTitle")}
+                    </h2>
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <Card>
+                            <CardHeader className="pb-2">
+                                <CardDescription>{t("dashboard.filesPage.planLabel")}</CardDescription>
+                                <CardTitle className="text-xl">{usage.planName}</CardTitle>
+                            </CardHeader>
+                        </Card>
+                        <Card>
+                            <CardHeader className="pb-2">
+                                <CardDescription>{t("dashboard.filesPage.uploadsThisMonth")}</CardDescription>
+                                <CardTitle className="text-xl">
+                                    {usage.maxUploadsPerMonth === null
+                                        ? `${usage.uploadsThisMonth} / ${t("dashboard.filesPage.uploadsUnlimited")}`
+                                        : `${usage.uploadsThisMonth} / ${usage.maxUploadsPerMonth}`}
+                                </CardTitle>
+                            </CardHeader>
+                        </Card>
+                        <Card>
+                            <CardHeader className="pb-2">
+                                <CardDescription>{t("dashboard.filesPage.uploadsRemaining")}</CardDescription>
+                                <CardTitle className="text-xl">
+                                    {usage.uploadsRemaining === null
+                                        ? t("dashboard.filesPage.uploadsUnlimited")
+                                        : usage.uploadsRemaining}
+                                </CardTitle>
+                            </CardHeader>
+                        </Card>
+                        <Card>
+                            <CardHeader className="pb-2">
+                                <CardDescription>{t("dashboard.filesPage.totalDocuments")}</CardDescription>
+                                <CardTitle className="text-xl">{usage.totalDocuments}</CardTitle>
+                            </CardHeader>
+                        </Card>
+                    </div>
+                </section>
+            )}
 
             {/* Upload PDF section */}
             <section className="mb-12">
@@ -143,7 +239,7 @@ const Dashboad = () => {
                         dragActive
                             ? "border-primary/60 bg-primary/5"
                             : "border-border bg-muted/30 hover:border-muted-foreground/30 hover:bg-muted/50",
-                        uploading && "pointer-events-none opacity-70"
+                        (uploading || (usage && !usage.canUpload)) && "pointer-events-none opacity-70"
                     )}
                 >
                     <label className="flex min-h-[200px] cursor-pointer flex-col items-center justify-center gap-3 p-8">
@@ -152,7 +248,7 @@ const Dashboad = () => {
                             accept=".pdf,application/pdf"
                             onChange={onFileInput}
                             className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                            disabled={uploading}
+                            disabled={uploading || (usage ? !usage.canUpload : false)}
                         />
                         {uploading ? (
                             <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -164,10 +260,12 @@ const Dashboad = () => {
                         <span className="text-center font-medium text-foreground">
                             {uploading
                                 ? t("dashboard.filesPage.uploading")
-                                : t("dashboard.filesPage.dropzoneHint")}
+                                : usage && !usage.canUpload
+                                  ? t("dashboard.filesPage.quotaExceeded")
+                                  : t("dashboard.filesPage.dropzoneHint")}
                         </span>
                         <span className="text-sm text-muted-foreground">
-                            {t("dashboard.filesPage.dropzoneMeta")}
+                            {dropzoneMeta}
                         </span>
                     </label>
                     {uploadError && (
