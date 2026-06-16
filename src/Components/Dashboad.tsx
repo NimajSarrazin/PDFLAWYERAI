@@ -25,19 +25,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getTranslations } from "@/lib/i18n";
-
-function formatSize(bytes: number): string {
-    if (bytes < 1024) return `${bytes} B`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function formatDate(d: Date | string): string {
-    return new Intl.DateTimeFormat("en-US", {
-        dateStyle: "medium",
-        timeStyle: "short",
-    }).format(new Date(d));
-}
+import { formatFileDate, formatFileSize } from "@/lib/format";
 
 async function uploadViaSignedUrl(file: File): Promise<{ error?: string; warning?: string }> {
     const prepareRes = await fetch("/api/files/upload/prepare", {
@@ -310,7 +298,7 @@ const Dashboad = () => {
                                                 {file.name}
                                             </CardTitle>
                                             <CardDescription className="mt-0.5 text-xs">
-                                                {formatSize(file.size)} • {formatDate(file.createdAt)}
+                                                {formatFileSize(file.size)} • {formatFileDate(file.createdAt, locale)}
                                             </CardDescription>
                                         </div>
                                     </CardHeader>
