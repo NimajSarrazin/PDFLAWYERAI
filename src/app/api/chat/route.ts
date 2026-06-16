@@ -12,9 +12,6 @@ const CHAT_MODEL = process.env.OPENROUTER_CHAT_MODEL ?? "anthropic/claude-3.5-ha
 const MAX_OUTPUT_TOKENS = 4096;
 
 function getTextFromUIMessage(m: UIMessage): string {
-  if (typeof m.content === "string" && m.content.trim().length > 0) {
-    return m.content;
-  }
   if (!m.parts || m.parts.length === 0) return "";
   return m.parts
     .filter((p): p is { type: "text"; text: string } => p.type === "text")
