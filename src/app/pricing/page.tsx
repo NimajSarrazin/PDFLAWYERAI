@@ -5,10 +5,12 @@ import { CheckIcon, CreditCard, Wallet } from "lucide-react";
 import { cookies } from "next/headers";
 import { getTranslations, getMessages } from "@/lib/i18n";
 
+type PriceInterval = "week" | "month" | "one-time";
+
 const planConfigs = [
   {
     key: "basic" as const,
-    price: { monthly: 0, yearly: 0 },
+    price: { amount: 0, interval: "month" as PriceInterval },
     planId: null,
     ctaKey: "getStartedFree" as const,
     href: "/dashboard",
@@ -17,7 +19,7 @@ const planConfigs = [
   },
   {
     key: "pro" as const,
-    price: { monthly: 19, yearly: 159 },
+    price: { amount: 1, interval: "week" as PriceInterval },
     planId: "pro_monthly",
     ctaKey: "startFreeTrial" as const,
     href: "/checkout?plan=pro_monthly",
@@ -26,7 +28,7 @@ const planConfigs = [
   },
   {
     key: "life" as const,
-    price: { monthly: null as number | null, yearly: 399 },
+    price: { amount: 5, interval: "one-time" as PriceInterval },
     planId: "lifetime",
     ctaKey: "getLifetimeAccess" as const,
     href: "/checkout?plan=lifetime",
@@ -92,28 +94,23 @@ export default async function PricingPage() {
                 {plan.description}
               </p>
               <div className="mt-6 flex items-baseline gap-1">
-                {plan.price.monthly !== null ? (
-                  <>
-                    <span className="text-4xl font-bold text-foreground">
-                      ${plan.price.monthly}
-                    </span>
-                    <span className="text-muted-foreground">{t("pricing.perMonth")}</span>
-                    {plan.price.yearly > 0 && (
-                      <span className="ml-2 text-sm text-muted-foreground">
-                        {t("pricing.orPerYear")} ${plan.price.yearly}{t("pricing.perYear")}
-                      </span>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <span className="text-4xl font-bold text-foreground">
-                      ${plan.price.yearly}
-                    </span>
-                    <span className="text-muted-foreground"> {t("pricing.oneTime")}</span>
-                  </>
-                )}
+                <span className="text-4xl font-bold text-foreground">
+                  {plan.price.amount}€
+                </span>
+                <span className="text-muted-foreground">
+                  {plan.price.interval === "one-time"
+                    ? ` ${t("pricing.oneTime")}`
+                    : plan.price.interval === "week"
+                      ? t("pricing.perWeek")
+                      : t("pricing.perMonth")}
+                </span>
               </div>
-              {plan.price.monthly !== null && (
+              {plan.price.interval === "week" && (
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {t("pricing.weeklyAutoRenewNotice")}
+                </p>
+              )}
+              {plan.price.interval === "month" && plan.price.amount > 0 && (
                 <p className="mt-2 text-xs text-muted-foreground">
                   {t("pricing.monthlyAutoRenewNotice")}
                 </p>

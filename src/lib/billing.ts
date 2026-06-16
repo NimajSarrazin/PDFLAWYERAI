@@ -5,33 +5,33 @@ type BillingPlan = {
   name: string;
   description: string;
   amount: number;
-  currency: "usd";
+  currency: "eur";
   mode: "payment";
 };
 
 const plans: Record<BillingPlanId, BillingPlan> = {
   pro_monthly: {
     id: "pro_monthly",
-    name: "Pro Monthly",
-    description: "Full access to PDF Lawyer AI billed monthly.",
-    amount: 1900,
-    currency: "usd",
+    name: "Pro Weekly",
+    description: "Full access to PDF Lawyer AI billed weekly.",
+    amount: 100,
+    currency: "eur",
     mode: "payment",
   },
   pro_yearly: {
     id: "pro_yearly",
     name: "Pro Yearly",
     description: "Full access to PDF Lawyer AI billed yearly.",
-    amount: 15900,
-    currency: "usd",
+    amount: 5200,
+    currency: "eur",
     mode: "payment",
   },
   lifetime: {
     id: "lifetime",
     name: "Lifetime",
     description: "One-time payment for lifetime access.",
-    amount: 39900,
-    currency: "usd",
+    amount: 500,
+    currency: "eur",
     mode: "payment",
   },
 };
