@@ -1,9 +1,19 @@
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
-import { streamText, convertToModelMessages, type UIMessage } from "ai";
+import {
+  streamText,
+  convertToModelMessages,
+  consumeStream,
+  type UIMessage,
+} from "ai";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { db } from "@/db";
 import { getIndexedChunkCount, retrieveChunks } from "@/lib/rag";
 import { buildDocumentLawyerPrompt } from "@/lib/lawyer-ai-prompt";
+import {
+  persistAssistantReply,
+  persistNewUserQuestion,
+  validateDocumentChatRequest,
+} from "@/lib/document-chat";
 
 const openrouter = createOpenRouter({
   apiKey: process.env.OPENROUTER_API_KEY,
@@ -51,6 +61,17 @@ export async function POST(req: Request) {
       return new Response("No question provided", { status: 400 });
     }
 
+    const validation = await validateDocumentChatRequest(fileId, user.id, messages);
+    if (!validation.ok) {
+      return new Response(validation.error, {
+        status: validation.code === "quota_exceeded" ? 402 : 400,
+      });
+    }
+
+    if (validation.isNewQuestion) {
+      await persistNewUserQuestion(fileId, user.id, messages);
+    }
+
     if (!process.env.OPENROUTER_API_KEY) {
       return new Response("OPENROUTER_API_KEY not configured", { status: 500 });
     }
@@ -78,9 +99,17 @@ export async function POST(req: Request) {
       system: systemPrompt,
       messages: modelMessages,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
+      abortSignal: req.signal,
     });
 
-    return result.toUIMessageStreamResponse();
+    return result.toUIMessageStreamResponse({
+      originalMessages: messages,
+      consumeSseStream: consumeStream,
+      onFinish: async ({ messages: finishedMessages, isAborted }) => {
+        if (isAborted) return;
+        await persistAssistantReply(fileId, user.id, finishedMessages);
+      },
+    });
   } catch (err) {
     console.error("[chat]", err);
     return new Response(

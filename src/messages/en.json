@@ -63,9 +63,9 @@
         "description": "Perfect for trying out PDF Lawyer AI with light usage.",
         "features": [
           "Up to 3 PDF uploads per month",
-          "Up to 50 AI questions per month",
+          "5 questions per document",
+          "Chat history per document",
           "Document summaries & key points",
-          "Basic chat with your documents",
           "Email support"
         ]
       },
@@ -74,7 +74,7 @@
         "description": "For professionals and small teams who need more power.",
         "features": [
           "Up to 50 PDF uploads per month",
-          "Unlimited AI questions",
+          "30 questions per document",
           "Everything in Basic",
           "Priority document processing",
           "Export chat history",
@@ -88,7 +88,7 @@
         "description": "One-time payment. Unlimited access, forever.",
         "features": [
           "Unlimited PDF uploads",
-          "Unlimited AI questions",
+          "Unlimited questions per document",
           "Everything in Pro",
           "Lifetime updates & new features",
           "Dedicated support channel",
@@ -193,7 +193,7 @@
       "q4": "Why can't my PDF be analyzed?",
       "a4": "Common causes include scanned PDFs or image-only documents with no extractable text, files that exceed your plan size limit, or a temporary indexing error. Try a text-based PDF or contact support if the issue persists.",
       "q5": "What are the upload limits?",
-      "a5": "Limits depend on your plan: number of uploads per month, maximum file size, and AI question quotas. Check My Files for your current usage and the pricing page for plan details.",
+      "a5": "Limits depend on your plan: uploads per month, maximum file size, and questions per document (5 on Basic, 30 on Pro, unlimited on Life). Check My Files for your current usage and the pricing page for plan details.",
       "q6": "How do I manage my subscription?",
       "a6": "Visit Dashboard → Profile to view your plan and configure monthly renewal preferences. For billing changes, cancellations, or withdrawal requests, contact support before your renewal date.",
       "q7": "How do I contact support?",
@@ -218,7 +218,11 @@
       "documentUrlUnavailable": "Document URL unavailable",
       "indexingFailed": "Indexing failed",
       "connectionError": "Connection error",
-      "noExtractedText": "No text could be extracted from this PDF (scanned document or image)."
+      "noExtractedText": "No text could be extracted from this PDF (scanned document or image).",
+      "questionsRemaining": "{remaining} of {max} questions remaining for this document",
+      "questionsUnlimited": "Unlimited questions for this document",
+      "questionLimitReached": "You have reached the question limit for this document on your plan.",
+      "inputPlaceholderLimitReached": "Question limit reached for this document"
     }
   }
 }

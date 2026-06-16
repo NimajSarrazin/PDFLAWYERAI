@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport } from "ai";
+import { DefaultChatTransport, type UIMessage } from "ai";
 import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
@@ -57,16 +57,48 @@ export default function PreviewClient({
     { id: fileId },
     { refetchOnWindowFocus: false }
   );
+  const { data: chatData } = trpc.getDocumentChatHistory.useQuery(
+    { fileId },
+    { refetchOnWindowFocus: false }
+  );
 
-  const { messages, sendMessage, status } = useChat({
+  const [chatLimitError, setChatLimitError] = useState<string | null>(null);
+  const historyLoadedRef = useRef(false);
+
+  const { messages, sendMessage, status, setMessages } = useChat({
+    id: fileId,
     transport: new DefaultChatTransport({
       api: "/api/chat",
       body: { fileId, locale },
       credentials: "include",
     }),
+    onError: (error) => {
+      if (error.message.toLowerCase().includes("question limit")) {
+        setChatLimitError(error.message);
+      }
+    },
+    onFinish: () => {
+      void utils.getDocumentChatHistory.invalidate({ fileId });
+    },
   });
 
   const [input, setInput] = useState("");
+
+  useEffect(() => {
+    if (!chatData?.messages || historyLoadedRef.current) return;
+    setMessages(chatData.messages as unknown as UIMessage[]);
+    historyLoadedRef.current = true;
+  }, [chatData?.messages, setMessages]);
+
+  useEffect(() => {
+    if (status === "submitted") {
+      void utils.getDocumentChatHistory.invalidate({ fileId });
+    }
+  }, [status, fileId, utils]);
+
+  const chatUsage = chatData?.usage;
+  const questionsRemaining = chatUsage?.questionsRemaining;
+  const canAskMore = chatUsage?.canAsk ?? true;
 
   const lastMessage = messages[messages.length - 1];
   const assistantHasContent =
@@ -293,6 +325,16 @@ export default function PreviewClient({
         {/* Chat Assistant - Right */}
         <div className="flex w-1/2 flex-col bg-background">
           <div className="flex flex-1 flex-col overflow-hidden">
+            {chatUsage && (
+              <div className="shrink-0 border-b border-border px-4 py-2 text-xs text-muted-foreground">
+                {questionsRemaining === null
+                  ? t("dashboard.chat.questionsUnlimited")
+                  : t("dashboard.chat.questionsRemaining", {
+                      remaining: questionsRemaining ?? 0,
+                      max: chatUsage.maxQuestionsPerDocument ?? 0,
+                    })}
+              </div>
+            )}
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
               {/* Bulle d'accueil Assistant */}
               <div className="flex justify-start">
@@ -365,24 +407,34 @@ export default function PreviewClient({
               className="shrink-0 border-t border-border p-3"
               onSubmit={(e) => {
                 e.preventDefault();
-                const t = input.trim();
-                if (!t || !chatReady || isChatBusy) return;
-                sendMessage({ text: t });
+                const text = input.trim();
+                if (!text || !chatReady || isChatBusy || !canAskMore) return;
+                setChatLimitError(null);
+                sendMessage({ text });
                 setInput("");
               }}
             >
+              {(chatLimitError || !canAskMore) && (
+                <p className="mb-2 text-xs text-destructive">
+                  {chatLimitError ?? t("dashboard.chat.questionLimitReached")}
+                </p>
+              )}
               <div className="flex gap-2">
                 <Input
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder={t("dashboard.chat.inputPlaceholder")}
-                  disabled={!chatReady || isChatBusy}
+                  placeholder={
+                    canAskMore
+                      ? t("dashboard.chat.inputPlaceholder")
+                      : t("dashboard.chat.inputPlaceholderLimitReached")
+                  }
+                  disabled={!chatReady || isChatBusy || !canAskMore}
                   className="flex-1"
                 />
                 <Button
                   type="submit"
                   size="icon"
-                  disabled={!chatReady || isChatBusy || !input.trim()}
+                  disabled={!chatReady || isChatBusy || !input.trim() || !canAskMore}
                 >
                   <Send className="h-4 w-4" />
                 </Button>

@@ -63,9 +63,9 @@
         "description": "Idéal pour découvrir PDF Lawyer AI avec une utilisation légère.",
         "features": [
           "Jusqu'à 3 PDF par mois",
-          "Jusqu'à 50 questions IA par mois",
+          "5 questions par document",
+          "Historique de chat par document",
           "Résumés et points clés",
-          "Chat basique avec vos documents",
           "Support par e-mail"
         ]
       },
@@ -74,7 +74,7 @@
         "description": "Pour les professionnels et petites équipes qui ont besoin de plus.",
         "features": [
           "Jusqu'à 50 PDF par mois",
-          "Questions IA illimitées",
+          "30 questions par document",
           "Tout Basic inclus",
           "Traitement prioritaire",
           "Export de l'historique",
@@ -88,7 +88,7 @@
         "description": "Paiement unique. Accès illimité, à vie.",
         "features": [
           "PDF illimités",
-          "Questions IA illimitées",
+          "Questions illimitées par document",
           "Tout Pro inclus",
           "Mises à jour à vie",
           "Canal support dédié",
@@ -193,7 +193,7 @@
       "q4": "Pourquoi mon PDF ne peut-il pas être analysé ?",
       "a4": "Les causes fréquentes sont les PDF scannés ou les documents image sans texte extractible, un fichier dépassant la taille autorisée par votre plan, ou une erreur temporaire d'indexation. Essayez un PDF avec du texte ou contactez le support si le problème persiste.",
       "q5": "Quelles sont les limites de téléversement ?",
-      "a5": "Les limites dépendent de votre plan : nombre de téléversements par mois, taille maximale des fichiers et quota de questions IA. Consultez Mes fichiers pour votre utilisation actuelle et la page tarifs pour les détails des offres.",
+      "a5": "Les limites dépendent de votre plan : téléversements par mois, taille maximale des fichiers et questions par document (5 en Basic, 30 en Pro, illimité en Life). Consultez Mes fichiers pour votre utilisation actuelle et la page tarifs pour les détails des offres.",
       "q6": "Comment gérer mon abonnement ?",
       "a6": "Rendez-vous dans Tableau de bord → Profil pour voir votre plan et configurer le renouvellement mensuel. Pour la facturation, l'annulation ou une demande de rétractation, contactez le support avant la date de renouvellement.",
       "q7": "Comment contacter le support ?",
@@ -218,7 +218,11 @@
       "documentUrlUnavailable": "URL du document non disponible",
       "indexingFailed": "Indexation échouée",
       "connectionError": "Erreur de connexion",
-      "noExtractedText": "Aucun texte n'a pu être extrait de ce PDF (document scanné ou image)."
+      "noExtractedText": "Aucun texte n'a pu être extrait de ce PDF (document scanné ou image).",
+      "questionsRemaining": "{remaining} question(s) restante(s) sur {max} pour ce document",
+      "questionsUnlimited": "Questions illimitées pour ce document",
+      "questionLimitReached": "Vous avez atteint la limite de questions pour ce document avec votre offre.",
+      "inputPlaceholderLimitReached": "Limite de questions atteinte pour ce document"
     }
   }
 }

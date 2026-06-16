@@ -4,6 +4,10 @@ import { TRPCError } from '@trpc/server';
 import { db } from '@/db';
 import { supabase, supabaseAdmin } from '@/lib/supabase';
 import { getUserUsage, formatFileSize } from '@/lib/subscription';
+import {
+  getDocumentChatHistory,
+  getDocumentChatUsageForUser,
+} from '@/lib/document-chat';
 
 export const appRouter = router({
   authCallback: publicProcedure.query(async () => {
@@ -98,6 +102,25 @@ export const appRouter = router({
       if (!file) throw new TRPCError({ code: 'NOT_FOUND' });
       const count = await db.pdfChunk.count({ where: { fileId: input.id } });
       return { processed: count > 0, chunksCount: count };
+    }),
+
+  getDocumentChatHistory: protectedProcedure
+    .input((v: unknown): { fileId: string } => {
+      const parsed = v as { fileId?: string } | null | undefined;
+      if (!parsed || typeof parsed.fileId !== 'string') throw new Error('fileId required');
+      return { fileId: parsed.fileId };
+    })
+    .query(async ({ ctx, input }) => {
+      const file = await db.file.findFirst({
+        where: { id: input.fileId, userId: ctx.userId, deletedAt: null },
+        select: { id: true },
+      });
+      if (!file) throw new TRPCError({ code: 'NOT_FOUND' });
+      const [messages, usage] = await Promise.all([
+        getDocumentChatHistory(input.fileId, ctx.userId),
+        getDocumentChatUsageForUser(input.fileId, ctx.userId),
+      ]);
+      return { messages, usage };
     }),
 
   deleteFile: protectedProcedure

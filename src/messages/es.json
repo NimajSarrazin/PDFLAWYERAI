@@ -218,7 +218,11 @@
       "documentUrlUnavailable": "Document URL unavailable",
       "indexingFailed": "Indexing failed",
       "connectionError": "Connection error",
-      "noExtractedText": "No text could be extracted from this PDF (scanned document or image)."
+      "noExtractedText": "No text could be extracted from this PDF (scanned document or image).",
+      "questionsRemaining": "{remaining} of {max} questions remaining for this document",
+      "questionsUnlimited": "Unlimited questions for this document",
+      "questionLimitReached": "You have reached the question limit for this document on your plan.",
+      "inputPlaceholderLimitReached": "Question limit reached for this document"
     }
   }
 }

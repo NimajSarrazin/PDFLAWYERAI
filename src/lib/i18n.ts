@@ -23,8 +23,14 @@ function getNested(obj: unknown, path: string): string | undefined {
 export function getTranslations(locale: string) {
   const validLocale = locales.includes(locale as Locale) ? (locale as Locale) : "en";
   const msg = messages[validLocale];
-  return function t(key: string): string {
-    return getNested(msg, key) ?? getNested(en, key) ?? key;
+  return function t(key: string, params?: Record<string, string | number>): string {
+    let value = getNested(msg, key) ?? getNested(en, key) ?? key;
+    if (params) {
+      for (const [k, v] of Object.entries(params)) {
+        value = value.replace(new RegExp(`\\{${k}\\}`, "g"), String(v));
+      }
+    }
+    return value;
   };
 }
 

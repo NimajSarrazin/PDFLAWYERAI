@@ -8,6 +8,7 @@ export type PlanLimits = {
   maxFileSizeBytes: number;
   maxUploadsPerMonth: number | null;
   maxAiQuestionsPerMonth: number | null;
+  maxQuestionsPerDocument: number | null;
 };
 
 const PLAN_LIMITS: Record<PlanTier, Omit<PlanLimits, "tier">> = {
@@ -16,18 +17,21 @@ const PLAN_LIMITS: Record<PlanTier, Omit<PlanLimits, "tier">> = {
     maxFileSizeBytes: 10 * 1024 * 1024,
     maxUploadsPerMonth: 3,
     maxAiQuestionsPerMonth: 50,
+    maxQuestionsPerDocument: 5,
   },
   pro: {
     name: "Pro",
     maxFileSizeBytes: 25 * 1024 * 1024,
     maxUploadsPerMonth: 50,
     maxAiQuestionsPerMonth: null,
+    maxQuestionsPerDocument: 30,
   },
   life: {
     name: "Life",
     maxFileSizeBytes: 50 * 1024 * 1024,
     maxUploadsPerMonth: null,
     maxAiQuestionsPerMonth: null,
+    maxQuestionsPerDocument: null,
   },
 };
 
