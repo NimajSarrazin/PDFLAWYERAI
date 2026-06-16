@@ -168,14 +168,19 @@ export async function retrieveChunks(
 
   scored.sort((a, b) => b.score - a.score);
   const queryTermsCount = Math.max(1, tokenize(queryText).length);
-  return scored
-    .filter((c) => c.score > 0)
-    .slice(0, TOP_K)
-    .map(({ content, pageNumber, score }) => ({
+  const matched = scored.filter((c) => c.score > 0);
+  const selected =
+    matched.length > 0 ? matched.slice(0, TOP_K) : scored.slice(0, TOP_K);
+
+  return selected.map(({ content, pageNumber, score }) => ({
     content,
     pageNumber,
     score: score / queryTermsCount,
-    }));
+  }));
+}
+
+export async function getIndexedChunkCount(fileId: string): Promise<number> {
+  return db.pdfChunk.count({ where: { fileId } });
 }
 
 /**

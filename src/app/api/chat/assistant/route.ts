@@ -1,17 +1,13 @@
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { streamText, convertToModelMessages, type UIMessage } from "ai";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
+import { LAWYER_AI_SYSTEM_PROMPT } from "@/lib/lawyer-ai-prompt";
 
 const openrouter = createOpenRouter({
   apiKey: process.env.OPENROUTER_API_KEY,
 });
 const CHAT_MODEL = process.env.OPENROUTER_CHAT_MODEL ?? "anthropic/claude-3.5-haiku";
-
-const ASSISTANT_SYSTEM_PROMPT = `Tu es "Assistant", un assistant virtuel avec des compétences d'avocat. Tu es expérimenté, précis et prudent.
-
-Tu peux aider l'utilisateur sur des questions juridiques générales, l'orientation (contrats, litiges, droit du travail, etc.), et expliquer des notions de droit de manière claire. Tu proposes des pistes et rappelles les bonnes pratiques, sans donner de conseil juridique personnalisé engageant.
-
-Tu te présentes comme Assistant et demandes en quoi tu peux aider. Reste professionnel, factuel et bienveillant. Réponds en français.`;
+const MAX_OUTPUT_TOKENS = 4096;
 
 export async function POST(req: Request) {
   try {
@@ -36,9 +32,9 @@ export async function POST(req: Request) {
 
     const result = streamText({
       model: openrouter(CHAT_MODEL),
-      system: ASSISTANT_SYSTEM_PROMPT,
+      system: LAWYER_AI_SYSTEM_PROMPT,
       messages: modelMessages,
-      maxOutputTokens: 1024,
+      maxOutputTokens: MAX_OUTPUT_TOKENS,
     });
 
     return result.toUIMessageStreamResponse();

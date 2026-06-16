@@ -28,7 +28,7 @@ const MAX_ZOOM = 2;
 const ZOOM_STEP = 0.25;
 
 const ASSISTANT_WELCOME =
-  "Bonjour, je suis Assistant, avec des compétences en droit. Posez-moi vos questions sur ce document. En quoi puis-je vous aider ?";
+  "Bonjour, je suis Lawyer AI, votre assistant juridique. J'analyse vos documents et vous fournis une analyse structurée : faits, droit applicable, risques, forces/faiblesses et actions recommandées. Posez-moi vos questions sur ce document.";
 
 pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
@@ -49,6 +49,8 @@ export default function PreviewClient({
   const [processing, setProcessing] = useState(false);
   const [processDone, setProcessDone] = useState(false);
   const [processError, setProcessError] = useState<string | null>(null);
+  const [indexedChunks, setIndexedChunks] = useState(0);
+  const utils = trpc.useUtils();
   const { data: processed } = trpc.getFileProcessed.useQuery(
     { id: fileId },
     { refetchOnWindowFocus: false }
@@ -73,10 +75,20 @@ export default function PreviewClient({
         method: "POST",
         credentials: "include",
       });
+      const json = await res.json().catch(() => ({}));
       if (res.ok) {
+        if (typeof json.chunksCount === "number" && json.chunksCount === 0) {
+          setProcessError(
+            "Aucun texte n'a pu être extrait de ce PDF (document scanné ou image)."
+          );
+          return;
+        }
+        setIndexedChunks(
+          typeof json.chunksCount === "number" ? json.chunksCount : 0
+        );
         setProcessDone(true);
+        await utils.getFileProcessed.invalidate({ id: fileId });
       } else {
-        const json = await res.json().catch(() => ({}));
         setProcessError(json.error || "Indexation échouée");
       }
     } catch {
@@ -84,7 +96,13 @@ export default function PreviewClient({
     } finally {
       setProcessing(false);
     }
-  }, [fileId, processing]);
+  }, [fileId, processing, utils]);
+
+  useEffect(() => {
+    if (processed?.chunksCount) {
+      setIndexedChunks(processed.chunksCount);
+    }
+  }, [processed?.chunksCount]);
 
   useEffect(() => {
     if (processError) return;
@@ -118,7 +136,7 @@ export default function PreviewClient({
   const zoomIn = () => setScale((s) => Math.min(MAX_ZOOM, s + ZOOM_STEP));
   const zoomOut = () => setScale((s) => Math.max(MIN_ZOOM, s - ZOOM_STEP));
 
-  const chatReady = processDone || processed?.processed;
+  const chatReady = indexedChunks > 0;
 
   return (
     <div className="flex h-[calc(100vh-3.5rem)] flex-col">
@@ -266,7 +284,7 @@ export default function PreviewClient({
               <div className="flex justify-start">
                 <div className="flex max-w-[85%] flex-col gap-1">
                   <span className="text-xs font-medium text-muted-foreground">
-                    Assistant
+                    Lawyer AI
                   </span>
                   <div className="rounded-2xl rounded-tl-sm bg-primary/10 px-4 py-3 text-sm text-foreground">
                     {chatReady ? (
@@ -293,7 +311,7 @@ export default function PreviewClient({
                         msg.role === "user" && "text-right"
                       )}
                     >
-                      {msg.role === "user" ? "Vous" : "Assistant"}
+                      {msg.role === "user" ? "Vous" : "Lawyer AI"}
                     </span>
                     <div
                       className={cn(
@@ -321,7 +339,7 @@ export default function PreviewClient({
                 <div className="flex justify-start">
                   <div className="flex max-w-[85%] flex-col gap-1">
                     <span className="text-xs font-medium text-muted-foreground">
-                      Assistant
+                      Lawyer AI
                     </span>
                     <div className="rounded-2xl rounded-tl-sm bg-muted px-4 py-3">
                       <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />

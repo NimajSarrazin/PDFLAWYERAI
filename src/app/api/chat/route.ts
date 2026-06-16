@@ -2,23 +2,14 @@ import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { streamText, convertToModelMessages, type UIMessage } from "ai";
 import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { db } from "@/db";
-import { retrieveChunks } from "@/lib/rag";
+import { getIndexedChunkCount, retrieveChunks } from "@/lib/rag";
+import { buildDocumentLawyerPrompt } from "@/lib/lawyer-ai-prompt";
 
 const openrouter = createOpenRouter({
   apiKey: process.env.OPENROUTER_API_KEY,
 });
 const CHAT_MODEL = process.env.OPENROUTER_CHAT_MODEL ?? "anthropic/claude-3.5-haiku";
-
-const LEGAL_SYSTEM_PROMPT = `Tu es un avocat expérimenté, précis et prudent. Tu analyses UNIQUEMENT le document PDF fourni.
-
-RÈGLES STRICTES (NON NÉGOCIABLES):
-- Réponds UNIQUEMENT si l'information demandée figure explicitement dans le document fourni.
-- Base chaque réponse sur le texte exact du document.
-- Mentionne la page ou section concernée quand c'est possible.
-- Interdis-toi toute invention, supposition ou interprétation personnelle.
-- Interdis-toi tout conseil juridique général non tiré du document.
-- Si la réponse n'est pas dans le document, réponds exactement: "Je ne peux pas répondre à cette question, car cette information ne figure pas dans le document fourni."
-- Reste factuel, neutre et professionnel.`;
+const MAX_OUTPUT_TOKENS = 4096;
 
 function getTextFromUIMessage(m: UIMessage): string {
   if (typeof m.content === "string" && m.content.trim().length > 0) {
@@ -66,20 +57,21 @@ export async function POST(req: Request) {
       return new Response("OPENROUTER_API_KEY not configured", { status: 500 });
     }
 
+    const indexedChunks = await getIndexedChunkCount(fileId);
+    if (indexedChunks === 0) {
+      return new Response(
+        "Document not indexed. Re-open the preview page to index the PDF.",
+        { status: 422 }
+      );
+    }
+
     const chunks = await retrieveChunks(fileId, userQuestion);
 
-    const contextBlock =
-      chunks.length > 0
-        ? chunks
-            .map((c) => `[Page ${c.pageNumber}]\n${c.content}`)
-            .join("\n\n---\n\n")
-        : "";
+    const contextBlock = chunks
+      .map((c) => `[Page ${c.pageNumber}]\n${c.content}`)
+      .join("\n\n---\n\n");
 
-    const systemPrompt =
-      LEGAL_SYSTEM_PROMPT +
-      (contextBlock
-        ? `\n\nCONTENU DU DOCUMENT (extraits pertinents):\n\n${contextBlock}`
-        : "\n\nAucun extrait pertinent trouvé dans le document pour cette question.");
+    const systemPrompt = buildDocumentLawyerPrompt(file.name, contextBlock);
 
     const modelMessages = await convertToModelMessages(messages);
 
@@ -87,7 +79,7 @@ export async function POST(req: Request) {
       model: openrouter(CHAT_MODEL),
       system: systemPrompt,
       messages: modelMessages,
-      maxOutputTokens: 1024,
+      maxOutputTokens: MAX_OUTPUT_TOKENS,
     });
 
     return result.toUIMessageStreamResponse();
