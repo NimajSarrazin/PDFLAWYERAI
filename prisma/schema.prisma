@@ -2,17 +2,13 @@ generator client {
   provider = "prisma-client-js"
 }
 
-// DATABASE_URL must be a PostgreSQL URI, e.g.:
-// postgresql://postgres:[PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres
-// Get it from Supabase: Project Settings → Database → Connection string → URI
-//
-// If your password contains special characters you MUST URL-encode them in the URI:
-//   @ → %40   # → %23   ! → %21   : → %3A   / → %2F   % → %25
-// Example: password "pass@word!!" → postgresql://postgres:pass%40word%21%21@host:5432/postgres
+
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
+
 
 model User {
   id    String  @id
