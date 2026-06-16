@@ -47,6 +47,13 @@
     "startFreeTrial": "Prueba gratis",
     "getLifetimeAccess": "Acceso de por vida",
     "bestValue": "Mejor valor",
+    "monthlyAutoRenewNotice": "Monthly subscriptions renew automatically unless a withdrawal request is made before renewal.",
+    "paymentMethodsTitle": "Payment methods",
+    "paymentMethodsSubtitle": "Secure checkout powered by Stripe with fast wallet payments.",
+    "payWithStripe": "Pay by Stripe",
+    "payWithApplePay": "Apple Pay",
+    "payWithGooglePay": "Google Pay",
+    "paymentMethodsLegal": "Apple Pay and Google Pay availability depends on your device, browser, and region.",
     "guarantee": "Todos los planes incluyen garantía de 14 días. No se requiere tarjeta para Basic.",
     "plans": {
       "basic": {
@@ -126,7 +133,19 @@
       "password": "Password",
       "passwordHelp": "To change your password, use the link below. You will receive a one-time code by email to reset it.",
       "changePassword": "Change password",
-      "passwordFallback": "Sign out and use \"Forgot password\" on the sign-in page to reset your password."
+      "passwordFallback": "Sign out and use \"Forgot password\" on the sign-in page to reset your password.",
+      "subscription": {
+        "title": "Subscription",
+        "description": "Manage your monthly plan renewal and withdrawal preference.",
+        "monthlyPlanTitle": "Monthly subscription",
+        "monthlyPlanDescription": "Configure what happens when your monthly term ends.",
+        "monthlyLabel": "Monthly plan renewal",
+        "autoRenewLabel": "I agree that renewal is processed automatically if I did not request withdrawal.",
+        "autoRenewHint": "Uncheck this to stop automatic renewal at the next monthly due date.",
+        "retractationNotice": "Withdrawal requests must be submitted before the renewal date to avoid new billing.",
+        "save": "Save preferences",
+        "saved": "Preferences saved"
+      }
     },
     "supportPage": {
       "title": "Support",
