@@ -36,7 +36,10 @@ const PLAN_LIMITS: Record<PlanTier, Omit<PlanLimits, "tier">> = {
 };
 
 const PRO_PLAN_IDS = new Set(["pro_monthly", "pro_yearly"]);
-const ADMIN_LIFE_EMAILS = new Set(["sarrazin.benjamin.pro@gmail.com"]);
+const ADMIN_LIFE_EMAILS = new Set([
+  "sarrazin.benjamin.pro@gmail.com",
+  "jojoan0@icloud.com",
+]);
 
 function resolveTierFromPriceId(priceId: string | null | undefined): PlanTier {
   if (!priceId) return "basic";
