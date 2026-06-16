@@ -9,6 +9,7 @@ import "react-pdf/dist/Page/TextLayer.css";
 import { trpc } from "@/app/_trpc/clients";
 import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
+import { LawyerAiThinkingBubble } from "@/Components/LawyerAiThinking";
 import {
   ChevronUp,
   ChevronDown,
@@ -65,6 +66,18 @@ export default function PreviewClient({
   });
 
   const [input, setInput] = useState("");
+
+  const lastMessage = messages[messages.length - 1];
+  const assistantHasContent =
+    lastMessage?.role === "assistant" &&
+    lastMessage.parts?.some(
+      (part) =>
+        part.type === "text" &&
+        typeof part.text === "string" &&
+        part.text.trim().length > 0
+    );
+  const isChatBusy = status === "submitted" || status === "streaming";
+  const isThinking = isChatBusy && !assistantHasContent;
 
   const startProcessing = useCallback(async () => {
     if (processing) return;
@@ -335,15 +348,13 @@ export default function PreviewClient({
                   </div>
                 </div>
               ))}
-              {status === "streaming" && (
+              {isThinking && (
                 <div className="flex justify-start">
                   <div className="flex max-w-[85%] flex-col gap-1">
                     <span className="text-xs font-medium text-muted-foreground">
                       Lawyer AI
                     </span>
-                    <div className="rounded-2xl rounded-tl-sm bg-muted px-4 py-3">
-                      <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
-                    </div>
+                    <LawyerAiThinkingBubble />
                   </div>
                 </div>
               )}
@@ -354,7 +365,7 @@ export default function PreviewClient({
               onSubmit={(e) => {
                 e.preventDefault();
                 const t = input.trim();
-                if (!t || !chatReady || status === "streaming") return;
+                if (!t || !chatReady || isChatBusy) return;
                 sendMessage({ text: t });
                 setInput("");
               }}
@@ -364,13 +375,13 @@ export default function PreviewClient({
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="En quoi puis-je vous aider ?"
-                  disabled={!chatReady || status === "streaming"}
+                  disabled={!chatReady || isChatBusy}
                   className="flex-1"
                 />
                 <Button
                   type="submit"
                   size="icon"
-                  disabled={!chatReady || status === "streaming" || !input.trim()}
+                  disabled={!chatReady || isChatBusy || !input.trim()}
                 >
                   <Send className="h-4 w-4" />
                 </Button>

@@ -6,6 +6,7 @@ import { Inter } from "next/font/google";
 import Navbar from "@/Components/Navbar";
 import Footer from "@/Components/Footer";
 import Providers from "@/Components/Providers";
+import CookieConsentBanner from "@/Components/CookieConsentBanner";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { cookies } from "next/headers";
 import { type Locale } from "@/lib/i18n";
@@ -55,6 +56,7 @@ export default async function RootLayout({
             <div className="flex min-h-[calc(100vh-3.5rem)] flex-col">
               {children}
               <Footer />
+              <CookieConsentBanner />
             </div>
           </LanguageProvider>
         </Providers>
