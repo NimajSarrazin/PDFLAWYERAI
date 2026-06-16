@@ -3,7 +3,7 @@ import { router, publicProcedure, protectedProcedure } from './trpc';
 import { TRPCError } from '@trpc/server';
 import { db } from '@/db';
 import { supabase, supabaseAdmin } from '@/lib/supabase';
-import { getUserUsage, formatFileSize } from '@/lib/subscription';
+import { getUserUsage, formatFileSize, getUserPlan } from '@/lib/subscription';
 import {
   getDocumentChatHistory,
   getDocumentChatUsageForUser,
@@ -116,11 +116,26 @@ export const appRouter = router({
         select: { id: true },
       });
       if (!file) throw new TRPCError({ code: 'NOT_FOUND' });
-      const [messages, usage] = await Promise.all([
-        getDocumentChatHistory(input.fileId, ctx.userId),
-        getDocumentChatUsageForUser(input.fileId, ctx.userId),
-      ]);
-      return { messages, usage };
+
+      try {
+        const [messages, usage] = await Promise.all([
+          getDocumentChatHistory(input.fileId, ctx.userId),
+          getDocumentChatUsageForUser(input.fileId, ctx.userId),
+        ]);
+        return { messages, usage };
+      } catch (err) {
+        console.error('[getDocumentChatHistory]', err);
+        const plan = await getUserPlan(ctx.userId);
+        return {
+          messages: [],
+          usage: {
+            questionsAsked: 0,
+            questionsRemaining: plan.maxQuestionsPerDocument,
+            maxQuestionsPerDocument: plan.maxQuestionsPerDocument,
+            canAsk: true,
+          },
+        };
+      }
     }),
 
   deleteFile: protectedProcedure

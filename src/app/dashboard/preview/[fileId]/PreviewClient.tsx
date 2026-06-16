@@ -65,7 +65,7 @@ export default function PreviewClient({
   const [chatLimitError, setChatLimitError] = useState<string | null>(null);
   const historyLoadedRef = useRef(false);
 
-  const { messages, sendMessage, status, setMessages } = useChat({
+  const { messages, sendMessage, status, setMessages, error: chatError } = useChat({
     id: fileId,
     transport: new DefaultChatTransport({
       api: "/api/chat",
@@ -73,11 +73,10 @@ export default function PreviewClient({
       credentials: "include",
     }),
     onError: (error) => {
-      if (error.message.toLowerCase().includes("question limit")) {
-        setChatLimitError(error.message);
-      }
+      setChatLimitError(error.message || t("dashboard.chat.connectionError"));
     },
     onFinish: () => {
+      setChatLimitError(null);
       void utils.getDocumentChatHistory.invalidate({ fileId });
     },
   });
@@ -85,10 +84,19 @@ export default function PreviewClient({
   const [input, setInput] = useState("");
 
   useEffect(() => {
+    historyLoadedRef.current = false;
+  }, [fileId]);
+
+  useEffect(() => {
     if (!chatData?.messages || historyLoadedRef.current) return;
+    if (status !== "ready") return;
+    if (messages.length > 0) {
+      historyLoadedRef.current = true;
+      return;
+    }
     setMessages(chatData.messages as unknown as UIMessage[]);
     historyLoadedRef.current = true;
-  }, [chatData?.messages, setMessages]);
+  }, [chatData?.messages, setMessages, status, messages.length]);
 
   useEffect(() => {
     if (status === "submitted") {
@@ -99,6 +107,7 @@ export default function PreviewClient({
   const chatUsage = chatData?.usage;
   const questionsRemaining = chatUsage?.questionsRemaining;
   const canAskMore = chatUsage?.canAsk ?? true;
+  const displayChatError = chatLimitError ?? chatError?.message ?? null;
 
   const lastMessage = messages[messages.length - 1];
   const assistantHasContent =
@@ -414,9 +423,9 @@ export default function PreviewClient({
                 setInput("");
               }}
             >
-              {(chatLimitError || !canAskMore) && (
+              {(displayChatError || !canAskMore) && (
                 <p className="mb-2 text-xs text-destructive">
-                  {chatLimitError ?? t("dashboard.chat.questionLimitReached")}
+                  {displayChatError ?? t("dashboard.chat.questionLimitReached")}
                 </p>
               )}
               <div className="flex gap-2">

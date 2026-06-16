@@ -112,7 +112,14 @@ export async function validateDocumentChatRequest(
   messages: UIMessage[]
 ): Promise<DocumentChatValidationResult> {
   const requestUserCount = messages.filter((m) => m.role === "user").length;
-  const storedUserCount = await countDocumentUserQuestions(fileId, userId);
+  let storedUserCount = 0;
+
+  try {
+    storedUserCount = await countDocumentUserQuestions(fileId, userId);
+  } catch (err) {
+    console.error("[document-chat] Failed to count stored questions:", err);
+    return { ok: true, isNewQuestion: true };
+  }
 
   if (requestUserCount > storedUserCount + 1) {
     return {

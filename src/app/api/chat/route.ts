@@ -69,7 +69,11 @@ export async function POST(req: Request) {
     }
 
     if (validation.isNewQuestion) {
-      await persistNewUserQuestion(fileId, user.id, messages);
+      try {
+        await persistNewUserQuestion(fileId, user.id, messages);
+      } catch (persistErr) {
+        console.error("[chat] Failed to persist user message:", persistErr);
+      }
     }
 
     if (!process.env.OPENROUTER_API_KEY) {
@@ -107,7 +111,11 @@ export async function POST(req: Request) {
       consumeSseStream: consumeStream,
       onFinish: async ({ messages: finishedMessages, isAborted }) => {
         if (isAborted) return;
-        await persistAssistantReply(fileId, user.id, finishedMessages);
+        try {
+          await persistAssistantReply(fileId, user.id, finishedMessages);
+        } catch (persistErr) {
+          console.error("[chat] Failed to persist assistant message:", persistErr);
+        }
       },
     });
   } catch (err) {
