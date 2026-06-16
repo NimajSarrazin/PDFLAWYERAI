@@ -21,7 +21,7 @@ export async function GET(
     const { fileId } = await params;
 
     const file = await db.file.findFirst({
-      where: { id: fileId, userId: user.id },
+      where: { id: fileId, userId: user.id, deletedAt: null },
     });
     if (!file) {
       return new NextResponse(null, { status: 404 });

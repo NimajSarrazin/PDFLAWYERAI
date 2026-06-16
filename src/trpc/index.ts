@@ -42,7 +42,7 @@ export const appRouter = router({
 
   getFiles: protectedProcedure.query(async ({ ctx }) => {
     const files = await db.file.findMany({
-      where: { userId: ctx.userId },
+      where: { userId: ctx.userId, deletedAt: null },
       orderBy: { createdAt: 'desc' },
     });
     return files;
@@ -71,7 +71,7 @@ export const appRouter = router({
     })
     .query(async ({ ctx, input }) => {
       const file = await db.file.findFirst({
-        where: { id: input.id, userId: ctx.userId },
+        where: { id: input.id, userId: ctx.userId, deletedAt: null },
       });
       if (!file) throw new TRPCError({ code: 'NOT_FOUND' });
       let url = file.url;
@@ -92,7 +92,7 @@ export const appRouter = router({
     })
     .query(async ({ ctx, input }) => {
       const file = await db.file.findFirst({
-        where: { id: input.id, userId: ctx.userId },
+        where: { id: input.id, userId: ctx.userId, deletedAt: null },
         select: { id: true },
       });
       if (!file) throw new TRPCError({ code: 'NOT_FOUND' });
@@ -108,14 +108,17 @@ export const appRouter = router({
     })
     .mutation(async ({ ctx, input }) => {
       const file = await db.file.findFirst({
-        where: { id: input.id, userId: ctx.userId },
+        where: { id: input.id, userId: ctx.userId, deletedAt: null },
       });
       if (!file) throw new TRPCError({ code: 'NOT_FOUND' });
       const storage = supabaseAdmin ?? supabase;
       if (storage) {
         await storage.storage.from('files').remove([file.key]);
       }
-      await db.file.delete({ where: { id: input.id } });
+      await db.file.update({
+        where: { id: input.id },
+        data: { deletedAt: new Date() },
+      });
       return { success: true, key: file.key };
     }),
 });

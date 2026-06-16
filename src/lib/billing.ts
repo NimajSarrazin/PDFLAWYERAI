@@ -30,7 +30,7 @@ const plans: Record<BillingPlanId, BillingPlan> = {
     id: "lifetime",
     name: "Lifetime",
     description: "One-time payment for lifetime access.",
-    amount: 500,
+    amount: 1000,
     currency: "eur",
     mode: "payment",
   },

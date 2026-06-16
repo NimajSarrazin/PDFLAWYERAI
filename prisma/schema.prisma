@@ -30,6 +30,7 @@ model File {
   key      String   // path in storage e.g. userId/filename.pdf
   size     Int      @default(0) // bytes
   createdAt DateTime @default(now())
+  deletedAt DateTime?
   user     User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
   pdfChunks PdfChunk[]
   @@index([userId])

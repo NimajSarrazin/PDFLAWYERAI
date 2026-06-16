@@ -32,6 +32,7 @@ const PLAN_LIMITS: Record<PlanTier, Omit<PlanLimits, "tier">> = {
 };
 
 const PRO_PLAN_IDS = new Set(["pro_monthly", "pro_yearly"]);
+const ADMIN_LIFE_EMAILS = new Set(["sarrazin.benjamin.pro@gmail.com"]);
 
 function resolveTierFromPriceId(priceId: string | null | undefined): PlanTier {
   if (!priceId) return "basic";
@@ -48,12 +49,16 @@ export async function getUserPlan(userId: string): Promise<PlanLimits> {
   const user = await db.user.findUnique({
     where: { id: userId },
     select: {
+      email: true,
       stripePriceId: true,
       stripeCurrentPeriodEnd: true,
     },
   });
 
   if (!user) return getPlanLimits("basic");
+  if (ADMIN_LIFE_EMAILS.has(user.email.toLowerCase())) {
+    return getPlanLimits("life");
+  }
 
   const tier = resolveTierFromPriceId(user.stripePriceId);
 
@@ -92,7 +97,7 @@ export async function getUserUsage(userId: string): Promise<UsageSummary> {
   const [plan, uploadsThisMonth, totalDocuments] = await Promise.all([
     getUserPlan(userId),
     countMonthlyUploads(userId),
-    db.file.count({ where: { userId } }),
+    db.file.count({ where: { userId, deletedAt: null } }),
   ]);
 
   const uploadsRemaining =

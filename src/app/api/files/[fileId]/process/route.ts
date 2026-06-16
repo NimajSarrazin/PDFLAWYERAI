@@ -18,7 +18,7 @@ export async function POST(
     const { fileId } = await params;
 
     const file = await db.file.findFirst({
-      where: { id: fileId, userId: user.id },
+      where: { id: fileId, userId: user.id, deletedAt: null },
     });
     if (!file) {
       return NextResponse.json({ error: "File not found" }, { status: 404 });
