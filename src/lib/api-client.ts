@@ -60,6 +60,18 @@ export type ChatHistoryResponse = {
   };
 };
 
+export type ChatConversation = {
+  fileId: string;
+  fileName: string;
+  messageCount: number;
+  lastMessageAt: string;
+  lastMessagePreview: string | null;
+};
+
+export type ChatConversationsResponse = {
+  conversations: ChatConversation[];
+};
+
 export const api = {
   user: {
     sync: () => apiFetch<{ success: boolean }>("/api/user/sync", { method: "POST" }),
@@ -106,8 +118,14 @@ export const api = {
       }),
   },
   chat: {
+    conversations: () =>
+      apiFetch<ChatConversationsResponse>("/api/chat/conversations"),
     history: (fileId: string) =>
       apiFetch<ChatHistoryResponse>(`/api/chat/${fileId}/history`),
+    deleteHistory: (fileId: string) =>
+      apiFetch<{ success: boolean }>(`/api/chat/${fileId}/history`, {
+        method: "DELETE",
+      }),
   },
   subscription: {
     checkout: (planId: string) =>

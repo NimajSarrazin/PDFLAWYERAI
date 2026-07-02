@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { User, FileText, FilePen, HelpCircle, ChevronDown, Loader2, Folder } from "lucide-react";
+import { User, FileText, FilePen, HelpCircle, ChevronDown, Loader2, Folder, MessagesSquare } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getTranslations } from "@/lib/i18n";
@@ -56,6 +56,7 @@ export function DashboardSidebar({ user }: { user: UserInfo }) {
     t("dashboard.sidebar.accountFallback");
 
   const featureNav = [
+    { href: "/dashboard/history", label: t("dashboard.sidebar.history"), icon: MessagesSquare },
     { href: "/dashboard/edit-pdf", label: t("dashboard.sidebar.editPdf"), icon: FilePen },
   ] as const;
 

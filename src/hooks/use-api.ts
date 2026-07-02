@@ -14,6 +14,7 @@ export const queryKeys = {
     processed: (fileId: string) => ["pdf", "processed", fileId] as const,
   },
   chat: {
+    conversations: ["chat", "conversations"] as const,
     history: (fileId: string) => ["chat", "history", fileId] as const,
   },
   user: {
@@ -58,6 +59,24 @@ export function useChatHistory(fileId: string) {
     queryKey: queryKeys.chat.history(fileId),
     queryFn: () => api.chat.history(fileId),
     refetchOnWindowFocus: false,
+  });
+}
+
+export function useChatConversations() {
+  return useQuery({
+    queryKey: queryKeys.chat.conversations,
+    queryFn: () => api.chat.conversations(),
+  });
+}
+
+export function useDeleteChatHistory() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (fileId: string) => api.chat.deleteHistory(fileId),
+    onSuccess: (_data, fileId) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.chat.conversations });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.chat.history(fileId) });
+    },
   });
 }
 

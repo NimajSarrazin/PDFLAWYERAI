@@ -161,6 +161,75 @@ export async function persistNewUserQuestion(
   await saveDocumentChatMessage(fileId, userId, "user", content);
 }
 
+function truncatePreview(text: string, max = 120): string {
+  const trimmed = text.trim();
+  if (trimmed.length <= max) return trimmed;
+  return `${trimmed.slice(0, max)}…`;
+}
+
+export type ChatConversationSummary = {
+  fileId: string;
+  fileName: string;
+  messageCount: number;
+  lastMessageAt: string;
+  lastMessagePreview: string | null;
+};
+
+export async function listDocumentChatConversations(
+  userId: string
+): Promise<ChatConversationSummary[]> {
+  const aggregates = await db.documentChatMessage.groupBy({
+    by: ["fileId"],
+    where: { userId },
+    _count: { id: true },
+    _max: { createdAt: true },
+  });
+
+  if (aggregates.length === 0) return [];
+
+  const fileIds = aggregates.map((a) => a.fileId);
+  const [files, lastUserMessages] = await Promise.all([
+    db.file.findMany({
+      where: { id: { in: fileIds }, userId, deletedAt: null },
+      select: { id: true, name: true },
+    }),
+    db.documentChatMessage.findMany({
+      where: { fileId: { in: fileIds }, userId, role: "user" },
+      orderBy: { createdAt: "desc" },
+      distinct: ["fileId"],
+      select: { fileId: true, content: true },
+    }),
+  ]);
+
+  const fileMap = new Map(files.map((f) => [f.id, f.name]));
+  const previewMap = new Map(
+    lastUserMessages.map((m) => [m.fileId, truncatePreview(m.content)])
+  );
+
+  return aggregates
+    .filter((a) => fileMap.has(a.fileId) && a._max.createdAt)
+    .map((a) => ({
+      fileId: a.fileId,
+      fileName: fileMap.get(a.fileId)!,
+      messageCount: a._count.id,
+      lastMessageAt: a._max.createdAt!.toISOString(),
+      lastMessagePreview: previewMap.get(a.fileId) ?? null,
+    }))
+    .sort(
+      (a, b) =>
+        new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime()
+    );
+}
+
+export async function deleteDocumentChatHistory(
+  fileId: string,
+  userId: string
+): Promise<void> {
+  await db.documentChatMessage.deleteMany({
+    where: { fileId, userId },
+  });
+}
+
 export async function persistAssistantReply(
   fileId: string,
   userId: string,
