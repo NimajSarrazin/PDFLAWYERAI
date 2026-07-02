@@ -22,6 +22,13 @@ function AuthCallbackContent() {
         }
     }, [isSuccess, isError, data?.success, error, origin, router])
 
+    const setupError =
+        isError && !isUnauthorizedError(error)
+            ? error instanceof Error
+                ? error.message
+                : "Account setup failed."
+            : null
+
     if (isSuccess && data?.success) {
         return (
             <div className="w-full mt-24 flex justify-center">
@@ -33,6 +40,17 @@ function AuthCallbackContent() {
         return (
             <div className="w-full mt-24 flex justify-center">
                 <p className="text-muted-foreground">Redirecting to sign in...</p>
+            </div>
+        )
+    }
+
+    if (setupError) {
+        return (
+            <div className="w-full mt-24 flex flex-col items-center justify-center gap-4 px-4 text-center">
+                <p className="text-destructive">{setupError}</p>
+                <p className="text-sm text-muted-foreground">
+                    Try signing out and signing in again with an email-based account.
+                </p>
             </div>
         )
     }

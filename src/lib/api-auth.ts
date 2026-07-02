@@ -19,6 +19,13 @@ export async function requireAuth(): Promise<{ id: string; email?: string | null
   return { id: user.id, email: user.email };
 }
 
+export async function requireDbUser(): Promise<{ id: string; email: string }> {
+  const auth = await requireAuth();
+  const { ensureDbUser } = await import("@/lib/services/user");
+  const dbUser = await ensureDbUser(auth.id, auth.email);
+  return { id: dbUser.id, email: dbUser.email };
+}
+
 export function handleApiError(err: unknown): NextResponse {
   if (err instanceof ApiError) {
     return NextResponse.json(

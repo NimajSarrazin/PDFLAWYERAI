@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { requireAuth, handleApiError, ApiError } from "@/lib/api-auth";
+import { requireDbUser, handleApiError, ApiError } from "@/lib/api-auth";
 import { listFiles, uploadFileDirect } from "@/lib/services/upload";
 
 export async function GET() {
   try {
-    const user = await requireAuth();
+    const user = await requireDbUser();
     const files = await listFiles(user.id);
     return NextResponse.json(files);
   } catch (err) {
@@ -14,7 +14,7 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const user = await requireAuth();
+    const user = await requireDbUser();
     const formData = await req.formData();
     const file = formData.get("file") as File | null;
     if (!file || !(file instanceof File)) {

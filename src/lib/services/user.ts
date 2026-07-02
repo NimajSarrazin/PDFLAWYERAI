@@ -2,30 +2,50 @@ import { db } from "@/db";
 import { getUserPlan, getUserUsage, formatFileSize } from "@/lib/subscription";
 import { ApiError } from "@/lib/api-auth";
 
-export async function syncUser(userId: string, email: string) {
-  const dbUser = await db.user.findFirst({ where: { id: userId } });
-  if (!dbUser) {
-    await db.user.create({ data: { id: userId, email } });
+function normalizeEmail(email: string | null | undefined): string | null {
+  const trimmed = email?.trim();
+  return trimmed ? trimmed : null;
+}
+
+export async function ensureDbUser(userId: string, email?: string | null) {
+  const existing = await db.user.findUnique({ where: { id: userId } });
+  if (existing) return existing;
+
+  const normalizedEmail = normalizeEmail(email);
+  if (!normalizedEmail) {
+    throw new ApiError(
+      404,
+      "Account not set up. Please sign out and sign in again with an email address.",
+      "NOT_FOUND"
+    );
   }
+
+  return db.user.create({
+    data: { id: userId, email: normalizedEmail },
+  });
+}
+
+export async function syncUser(userId: string, email: string | null | undefined) {
+  const normalizedEmail = normalizeEmail(email);
+  if (!normalizedEmail) {
+    throw new ApiError(
+      400,
+      "Email is required to set up your account.",
+      "EMAIL_REQUIRED"
+    );
+  }
+
+  await db.user.upsert({
+    where: { id: userId },
+    create: { id: userId, email: normalizedEmail },
+    update: { email: normalizedEmail },
+  });
+
   return { success: true as const };
 }
 
-export async function getUserMe(userId: string) {
-  const dbUser = await db.user.findUnique({
-    where: { id: userId },
-    select: {
-      id: true,
-      email: true,
-      lifetimeSubscriber: true,
-      stripePriceId: true,
-      stripeCurrentPeriodEnd: true,
-      stripeCustomerId: true,
-    },
-  });
-
-  if (!dbUser) {
-    throw new ApiError(404, "User not found", "NOT_FOUND");
-  }
+export async function getUserMe(userId: string, email?: string | null) {
+  const dbUser = await ensureDbUser(userId, email);
 
   const plan = await getUserPlan(userId);
   const usage = await getUserUsage(userId);
