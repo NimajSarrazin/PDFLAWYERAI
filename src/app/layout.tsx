@@ -8,7 +8,7 @@ import Footer from "@/Components/Footer";
 import Providers from "@/Components/Providers";
 import CookieConsentBanner from "@/Components/CookieConsentBanner";
 import { LanguageProvider } from "@/contexts/LanguageContext";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { type Locale } from "@/lib/i18n";
 
 const inter = Inter({
@@ -42,6 +42,9 @@ export default async function RootLayout({
     ? (localeCookie as Locale)
     : "en";
 
+  const pathname = (await headers()).get("x-pathname") ?? "";
+  const isMaintenancePage = pathname === "/maintenance";
+
   return (
     <html lang={initialLocale}>
       <body
@@ -52,11 +55,11 @@ export default async function RootLayout({
       >
         <Providers>
           <LanguageProvider initialLocale={initialLocale}>
-            <Navbar />
-            <div className="flex min-h-[calc(100vh-3.5rem)] flex-col">
+            {!isMaintenancePage && <Navbar />}
+            <div className={cn("flex flex-col", isMaintenancePage ? "min-h-screen" : "min-h-[calc(100vh-3.5rem)]")}>
               {children}
-              <Footer />
-              <CookieConsentBanner />
+              {!isMaintenancePage && <Footer />}
+              {!isMaintenancePage && <CookieConsentBanner />}
             </div>
           </LanguageProvider>
         </Providers>

@@ -103,9 +103,16 @@
     "brand": "PDF Lawyer",
     "brandHighlight": "AI"
   },
+  "maintenance": {
+    "title": "Maintenance in progress",
+    "description": "PDF Lawyer AI is temporarily unavailable while we deploy improvements. We'll be back shortly.",
+    "thanks": "Thank you for your patience.",
+    "contact": "Questions? Contact us at"
+  },
   "dashboard": {
     "sidebar": {
       "myFiles": "내 파일",
+      "history": "기록",
       "editPdf": "PDF 편집",
       "soon": "곧",
       "profile": "프로필",
@@ -138,6 +145,15 @@
       "filterByMonth": "월별 필터",
       "allMonths": "전체 월",
       "documentsInMonth": "문서 {count}개"
+    },
+    "historyPage": {
+      "title": "Chat history",
+      "subtitle": "Review your AI conversations for each document.",
+      "emptyTitle": "No conversations yet",
+      "emptySubtitle": "Open a document and ask Lawyer AI a question to get started.",
+      "messageCount": "{count} message(s)",
+      "openChat": "Open",
+      "delete": "Delete"
     },
     "profilePage": {
       "title": "Profile",

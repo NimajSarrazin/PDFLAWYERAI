@@ -103,9 +103,16 @@
     "brand": "PDF Lawyer",
     "brandHighlight": "AI"
   },
+  "maintenance": {
+    "title": "Maintenance en cours",
+    "description": "PDF Lawyer AI est temporairement indisponible pendant que nous déployons des améliorations. Nous revenons très bientôt.",
+    "thanks": "Merci pour votre patience.",
+    "contact": "Une question ? Contactez-nous à"
+  },
   "dashboard": {
     "sidebar": {
       "myFiles": "Mes fichiers",
+      "history": "Historique",
       "editPdf": "Modifier un PDF",
       "soon": "Bientôt",
       "profile": "Profil",
@@ -138,6 +145,15 @@
       "filterByMonth": "Filtrer par mois",
       "allMonths": "Tous les mois",
       "documentsInMonth": "{count} document(s)"
+    },
+    "historyPage": {
+      "title": "Historique des échanges",
+      "subtitle": "Retrouvez vos conversations avec l'IA pour chaque document.",
+      "emptyTitle": "Aucun échange pour le moment",
+      "emptySubtitle": "Ouvrez un document et posez une question à Lawyer AI pour commencer.",
+      "messageCount": "{count} message(s)",
+      "openChat": "Ouvrir",
+      "delete": "Supprimer"
     },
     "profilePage": {
       "title": "Profil",

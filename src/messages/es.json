@@ -103,9 +103,16 @@
     "brand": "PDF Lawyer",
     "brandHighlight": "AI"
   },
+  "maintenance": {
+    "title": "Maintenance in progress",
+    "description": "PDF Lawyer AI is temporarily unavailable while we deploy improvements. We'll be back shortly.",
+    "thanks": "Thank you for your patience.",
+    "contact": "Questions? Contact us at"
+  },
   "dashboard": {
     "sidebar": {
       "myFiles": "Mis archivos",
+      "history": "Historial",
       "editPdf": "Editar PDF",
       "soon": "Pronto",
       "profile": "Perfil",
@@ -138,6 +145,15 @@
       "filterByMonth": "Filtrar por mes",
       "allMonths": "Todos los meses",
       "documentsInMonth": "{count} documento(s)"
+    },
+    "historyPage": {
+      "title": "Chat history",
+      "subtitle": "Review your AI conversations for each document.",
+      "emptyTitle": "No conversations yet",
+      "emptySubtitle": "Open a document and ask Lawyer AI a question to get started.",
+      "messageCount": "{count} message(s)",
+      "openChat": "Open",
+      "delete": "Delete"
     },
     "profilePage": {
       "title": "Profile",
