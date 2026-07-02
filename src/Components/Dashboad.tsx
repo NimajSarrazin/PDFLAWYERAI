@@ -2,8 +2,14 @@
 
 import { useCallback, useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
-import { trpc } from "@/app/_trpc/clients";
+import {
+    useQueryClient,
+    useFiles,
+    useUploadUsage,
+    useDeleteFile,
+    isUnauthorizedError,
+} from "@/hooks/use-api";
+import { uploadViaSignedUrl, type DashboardFile } from "@/lib/api-client";
 import { Button } from "@/Components/ui/button";
 import {
     Card,
@@ -30,77 +36,19 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { getTranslations } from "@/lib/i18n";
 import { formatFileDate, formatFileSize, formatMonthLabel, groupFilesByMonth } from "@/lib/format";
 
-type DashboardFile = {
-    id: string;
-    name: string;
-    userId: string;
-    key: string;
-    size: number;
-    createdAt: string;
-};
-
-async function uploadViaSignedUrl(file: File): Promise<{ error?: string; warning?: string }> {
-    const prepareRes = await fetch("/api/files/upload/prepare", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fileName: file.name, fileSize: file.size }),
-    });
-    const prepareJson = await prepareRes.json().catch(() => ({}));
-    if (!prepareRes.ok) {
-        return { error: prepareJson.error || "Upload failed" };
-    }
-
-    if (prepareJson.direct) {
-        const form = new FormData();
-        form.append("file", file);
-        const res = await fetch("/api/files/upload", { method: "POST", body: form });
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok) return { error: json.error || "Upload failed" };
-        return { warning: json.warning };
-    }
-
-    const putRes = await fetch(prepareJson.signedUrl, {
-        method: "PUT",
-        body: file,
-        headers: { "Content-Type": "application/pdf" },
-    });
-    if (!putRes.ok) {
-        return { error: "Upload failed" };
-    }
-
-    const completeRes = await fetch("/api/files/upload/complete", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            key: prepareJson.key,
-            fileName: prepareJson.fileName,
-            fileSize: file.size,
-        }),
-    });
-    const completeJson = await completeRes.json().catch(() => ({}));
-    if (!completeRes.ok) {
-        return { error: completeJson.error || "Upload failed" };
-    }
-    return { warning: completeJson.warning };
-}
-
 const Dashboad = () => {
     const { locale } = useLanguage();
     const t = getTranslations(locale);
     const router = useRouter();
     const queryClient = useQueryClient();
-    const { data: files, isLoading, isError, error } = trpc.getFiles.useQuery();
-    const { data: usage } = trpc.getUsage.useQuery();
+    const { data: files, isLoading, isError, error } = useFiles();
+    const { data: usage } = useUploadUsage();
     useEffect(() => {
-        if (isError && error?.data?.code === "UNAUTHORIZED") {
+        if (isError && isUnauthorizedError(error)) {
             router.push("/sign-in");
         }
-    }, [isError, error?.data?.code, router]);
-    const deleteFile = trpc.deleteFile.useMutation({
-        onSuccess: () => {
-            void queryClient.invalidateQueries();
-        },
-    });
+    }, [isError, error, router]);
+    const deleteFile = useDeleteFile();
 
     const [uploading, setUploading] = useState(false);
     const [uploadError, setUploadError] = useState<string | null>(null);
@@ -155,7 +103,7 @@ const Dashboad = () => {
                     return;
                 }
                 if (result.warning) setUploadError(result.warning);
-                void queryClient.invalidateQueries();
+                void queryClient.invalidateQueries({ queryKey: ["upload"] });
             } finally {
                 setUploading(false);
             }
@@ -411,11 +359,11 @@ const Dashboad = () => {
                                                                 variant="ghost"
                                                                 size="sm"
                                                                 className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                                                                onClick={() => deleteFile.mutate({ id: file.id })}
+                                                                onClick={() => deleteFile.mutate(file.id)}
                                                                 disabled={deleteFile.isPending}
                                                             >
                                                                 {deleteFile.isPending &&
-                                                                deleteFile.variables?.id === file.id ? (
+                                                                deleteFile.variables === file.id ? (
                                                                     <Loader2 className="h-4 w-4 animate-spin" />
                                                                 ) : (
                                                                     <>

@@ -7,7 +7,7 @@ import { User, FileText, FilePen, HelpCircle, ChevronDown, Loader2, Folder } fro
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { getTranslations } from "@/lib/i18n";
-import { trpc } from "@/app/_trpc/clients";
+import { useFiles } from "@/hooks/use-api";
 import { formatFileDate, formatFileSize, formatMonthLabel, groupFilesByMonth } from "@/lib/format";
 
 type UserInfo = {
@@ -21,7 +21,7 @@ export function DashboardSidebar({ user }: { user: UserInfo }) {
   const pathname = usePathname();
   const { locale } = useLanguage();
   const t = getTranslations(locale);
-  const { data: files, isLoading: filesLoading } = trpc.getFiles.useQuery();
+  const { data: files, isLoading: filesLoading } = useFiles();
 
   const isFilesSection =
     pathname === "/dashboard" || pathname.startsWith("/dashboard/preview/");

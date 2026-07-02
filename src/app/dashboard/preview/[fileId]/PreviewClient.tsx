@@ -6,7 +6,7 @@ import { DefaultChatTransport, type UIMessage } from "ai";
 import { Document, Page } from "@/lib/pdfjs-client";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
-import { trpc } from "@/app/_trpc/clients";
+import { useQueryClient, useFileProcessed, useChatHistory, queryKeys } from "@/hooks/use-api";
 import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
 import { LawyerAiThinkingBubble } from "@/Components/LawyerAiThinking";
@@ -50,15 +50,9 @@ export default function PreviewClient({
   const [processDone, setProcessDone] = useState(false);
   const [processError, setProcessError] = useState<string | null>(null);
   const [indexedChunks, setIndexedChunks] = useState(0);
-  const utils = trpc.useUtils();
-  const { data: processed } = trpc.getFileProcessed.useQuery(
-    { id: fileId },
-    { refetchOnWindowFocus: false }
-  );
-  const { data: chatData } = trpc.getDocumentChatHistory.useQuery(
-    { fileId },
-    { refetchOnWindowFocus: false }
-  );
+  const queryClient = useQueryClient();
+  const { data: processed } = useFileProcessed(fileId);
+  const { data: chatData } = useChatHistory(fileId);
 
   const [chatLimitError, setChatLimitError] = useState<string | null>(null);
   const historyLoadedRef = useRef(false);
@@ -75,7 +69,7 @@ export default function PreviewClient({
     },
     onFinish: () => {
       setChatLimitError(null);
-      void utils.getDocumentChatHistory.invalidate({ fileId });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.chat.history(fileId) });
     },
   });
 
@@ -98,9 +92,9 @@ export default function PreviewClient({
 
   useEffect(() => {
     if (status === "submitted") {
-      void utils.getDocumentChatHistory.invalidate({ fileId });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.chat.history(fileId) });
     }
-  }, [status, fileId, utils]);
+  }, [status, fileId, queryClient]);
 
   const chatUsage = chatData?.usage;
   const questionsRemaining = chatUsage?.questionsRemaining;
@@ -124,7 +118,7 @@ export default function PreviewClient({
     setProcessing(true);
     setProcessError(null);
     try {
-      const res = await fetch(`/api/files/${fileId}/process`, {
+      const res = await fetch(`/api/pdf/${fileId}/process`, {
         method: "POST",
         credentials: "include",
       });
@@ -140,7 +134,7 @@ export default function PreviewClient({
           typeof json.chunksCount === "number" ? json.chunksCount : 0
         );
         setProcessDone(true);
-        await utils.getFileProcessed.invalidate({ id: fileId });
+        await queryClient.invalidateQueries({ queryKey: queryKeys.pdf.processed(fileId) });
       } else {
         setProcessError(json.error || t("dashboard.chat.indexingFailed"));
       }
@@ -149,7 +143,7 @@ export default function PreviewClient({
     } finally {
       setProcessing(false);
     }
-  }, [fileId, processing, t, utils]);
+  }, [fileId, processing, t, queryClient]);
 
   useEffect(() => {
     if (processed?.chunksCount) {

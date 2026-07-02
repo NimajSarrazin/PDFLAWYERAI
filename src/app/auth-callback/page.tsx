@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { trpc } from "@/app/_trpc/clients"
+import { useUserSync, isUnauthorizedError } from "@/hooks/use-api"
 import { Loader2 } from "lucide-react"
 
 const LOGIN_URL = "/sign-in"
@@ -12,18 +12,15 @@ function AuthCallbackContent() {
     const searchParams = useSearchParams()
     const origin = searchParams.get("origin")
 
-    const { data, isSuccess, isError, error } = trpc.authCallback.useQuery(undefined, {
-        retry: true,
-        retryDelay: 500,
-    })
+    const { data, isSuccess, isError, error } = useUserSync()
 
     useEffect(() => {
         if (isSuccess && data?.success) {
             router.push(origin ? `/${origin}` : "/dashboard")
-        } else if (isError && error?.data?.code === "UNAUTHORIZED") {
+        } else if (isError && isUnauthorizedError(error)) {
             router.push(LOGIN_URL)
         }
-    }, [isSuccess, isError, data?.success, error?.data?.code, origin, router])
+    }, [isSuccess, isError, data?.success, error, origin, router])
 
     if (isSuccess && data?.success) {
         return (
@@ -32,7 +29,7 @@ function AuthCallbackContent() {
             </div>
         )
     }
-    if (isError && error?.data?.code === "UNAUTHORIZED") {
+    if (isError && isUnauthorizedError(error)) {
         return (
             <div className="w-full mt-24 flex justify-center">
                 <p className="text-muted-foreground">Redirecting to sign in...</p>
