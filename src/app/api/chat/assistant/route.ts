@@ -1,12 +1,8 @@
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { streamText, convertToModelMessages, type UIMessage } from "ai";
-import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { LAWYER_AI_SYSTEM_PROMPT } from "@/lib/lawyer-ai-prompt";
+import { getOpenRouterChatModel, getOpenRouterClient } from "@/lib/openrouter";
 
-const openrouter = createOpenRouter({
-  apiKey: process.env.OPENROUTER_API_KEY,
-});
-const CHAT_MODEL = process.env.OPENROUTER_CHAT_MODEL ?? "anthropic/claude-3.5-haiku";
 const MAX_OUTPUT_TOKENS = 4096;
 
 export async function POST(req: Request) {
@@ -28,13 +24,18 @@ export async function POST(req: Request) {
       return new Response("OPENROUTER_API_KEY not configured", { status: 500 });
     }
 
+    const openrouter = getOpenRouterClient();
+    const chatModel = getOpenRouterChatModel();
     const modelMessages = await convertToModelMessages(messages);
 
     const result = streamText({
-      model: openrouter(CHAT_MODEL),
+      model: openrouter(chatModel),
       system: LAWYER_AI_SYSTEM_PROMPT,
       messages: modelMessages,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
+      onError: ({ error }) => {
+        console.error("[chat/assistant] OpenRouter error:", error);
+      },
     });
 
     return result.toUIMessageStreamResponse();

@@ -5,20 +5,19 @@ import {
   consumeStream,
   type UIMessage,
 } from "ai";
-import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { db } from "@/db";
 import { getIndexedChunkCount, retrieveChunks } from "@/lib/rag";
 import { buildDocumentLawyerPrompt } from "@/lib/lawyer-ai-prompt";
+import {
+  getOpenRouterChatModel,
+  getOpenRouterClient,
+} from "@/lib/openrouter";
 import {
   persistAssistantReply,
   persistNewUserQuestion,
   validateDocumentChatRequest,
 } from "@/lib/document-chat";
 
-const openrouter = createOpenRouter({
-  apiKey: process.env.OPENROUTER_API_KEY,
-});
-const CHAT_MODEL = process.env.OPENROUTER_CHAT_MODEL ?? "anthropic/claude-3.5-haiku";
 const MAX_OUTPUT_TOKENS = 4096;
 
 function getTextFromUIMessage(m: UIMessage): string {
@@ -80,6 +79,9 @@ export async function POST(req: Request) {
       return new Response("OPENROUTER_API_KEY not configured", { status: 500 });
     }
 
+    const openrouter = getOpenRouterClient();
+    const chatModel = getOpenRouterChatModel();
+
     const indexedChunks = await getIndexedChunkCount(fileId);
     if (indexedChunks === 0) {
       return new Response(
@@ -99,11 +101,14 @@ export async function POST(req: Request) {
     const modelMessages = await convertToModelMessages(messages);
 
     const result = streamText({
-      model: openrouter(CHAT_MODEL),
+      model: openrouter(chatModel),
       system: systemPrompt,
       messages: modelMessages,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       abortSignal: req.signal,
+      onError: ({ error }) => {
+        console.error("[chat] OpenRouter error:", error);
+      },
     });
 
     return result.toUIMessageStreamResponse({
