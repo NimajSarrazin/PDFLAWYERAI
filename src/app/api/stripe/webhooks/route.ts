@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
+import { Prisma } from "@prisma/client";
 import { db } from "@/db";
 import { stripe } from "@/lib/stripe";
 
@@ -38,6 +39,12 @@ export async function POST(req: Request) {
             : null;
 
         if (userId) {
+          const existingEvent = await db.billingEvent.findUnique({
+            where: { stripeEventId: event.id },
+            select: { id: true },
+          });
+          if (existingEvent) break;
+
           let periodEnd: Date | undefined;
           if (planId === "pro_monthly") {
             periodEnd = new Date();
@@ -47,14 +54,26 @@ export async function POST(req: Request) {
             periodEnd.setFullYear(periodEnd.getFullYear() + 1);
           }
 
-          await db.user.update({
+          await db.$transaction([
+            db.user.update({
             where: { id: userId },
             data: {
               stripeCustomerId: customerId ?? undefined,
               stripePriceId: planId ?? undefined,
               stripeCurrentPeriodEnd: periodEnd ?? null,
+              lifetimeSubscriber: planId === "lifetime" ? true : undefined,
             },
-          });
+            }),
+            db.billingEvent.create({
+              data: {
+                userId,
+                stripeEventId: event.id,
+                stripeCheckoutSessionId: session.id,
+                eventType: event.type,
+                payload: event as unknown as Prisma.JsonObject,
+              },
+            }),
+          ]);
         }
         break;
       }

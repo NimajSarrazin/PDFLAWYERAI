@@ -57,12 +57,14 @@ export async function getUserPlan(userId: string): Promise<PlanLimits> {
     where: { id: userId },
     select: {
       email: true,
+      lifetimeSubscriber: true,
       stripePriceId: true,
       stripeCurrentPeriodEnd: true,
     },
   });
 
   if (!user) return getPlanLimits("basic");
+  if (user.lifetimeSubscriber) return getPlanLimits("life");
   if (ADMIN_LIFE_EMAILS.has(user.email.toLowerCase())) {
     return getPlanLimits("life");
   }
