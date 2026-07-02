@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { Document, Page } from "@/lib/pdfjs-client";
@@ -23,12 +23,20 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { formatOpenRouterError } from "@/lib/openrouter";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { getTranslations } from "@/lib/i18n";
+import { getTranslations, type Locale } from "@/lib/i18n";
 
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 2;
 const ZOOM_STEP = 0.25;
+
+function formatChatErrorMessage(message: string, locale: Locale): string {
+  if (/maximum update depth/i.test(message)) {
+    return getTranslations(locale)("dashboard.chat.pageLoadErrorReloadHint");
+  }
+  return formatOpenRouterError(message);
+}
 
 export default function PreviewClient({
   fileId,
@@ -40,7 +48,7 @@ export default function PreviewClient({
   pdfUrl: string;
 }) {
   const { locale } = useLanguage();
-  const t = getTranslations(locale);
+  const t = useMemo(() => getTranslations(locale), [locale]);
   const [numPages, setNumPages] = useState<number>(0);
   const [pageNumber, setPageNumber] = useState(1);
   const [scale, setScale] = useState(1);
@@ -56,50 +64,125 @@ export default function PreviewClient({
 
   const [chatLimitError, setChatLimitError] = useState<string | null>(null);
   const historyLoadedRef = useRef(false);
+  const indexAttemptRef = useRef<string | null>(null);
+
+  const chatTransport = useMemo(
+    () =>
+      new DefaultChatTransport({
+        api: "/api/chat",
+        body: { fileId, locale },
+        credentials: "include",
+      }),
+    [fileId, locale]
+  );
+
+  const handleChatError = useCallback(
+    (error: Error) => {
+      setChatLimitError(
+        formatChatErrorMessage(error.message, locale) ||
+          getTranslations(locale)("dashboard.chat.connectionError")
+      );
+    },
+    [locale]
+  );
+
+  const handleChatFinish = useCallback(() => {
+    setChatLimitError(null);
+    void queryClient.invalidateQueries({ queryKey: queryKeys.chat.history(fileId) });
+  }, [fileId, queryClient]);
 
   const { messages, sendMessage, status, setMessages, error: chatError } = useChat({
     id: fileId,
-    transport: new DefaultChatTransport({
-      api: "/api/chat",
-      body: { fileId, locale },
-      credentials: "include",
-    }),
-    onError: (error) => {
-      setChatLimitError(error.message || t("dashboard.chat.connectionError"));
-    },
-    onFinish: () => {
-      setChatLimitError(null);
-      void queryClient.invalidateQueries({ queryKey: queryKeys.chat.history(fileId) });
-    },
+    transport: chatTransport,
+    onError: handleChatError,
+    onFinish: handleChatFinish,
   });
 
   const [input, setInput] = useState("");
+  const historyMessageCount = chatData?.messages?.length ?? 0;
+  const processedReady = processed?.processed === true || (processed?.chunksCount ?? 0) > 0;
 
   useEffect(() => {
+    indexAttemptRef.current = null;
     historyLoadedRef.current = false;
+    setProcessDone(false);
+    setProcessError(null);
+    setIndexedChunks(0);
+    setProcessing(false);
+    setChatLimitError(null);
+    setInput("");
+    setPageNumber(1);
+    setNumPages(0);
   }, [fileId]);
 
   useEffect(() => {
-    if (!chatData?.messages || historyLoadedRef.current) return;
+    if (historyLoadedRef.current) return;
+    if (historyMessageCount === 0) return;
     if (status !== "ready") return;
     if (messages.length > 0) {
       historyLoadedRef.current = true;
       return;
     }
-    setMessages(chatData.messages as unknown as UIMessage[]);
+    setMessages(chatData!.messages as unknown as UIMessage[]);
     historyLoadedRef.current = true;
-  }, [chatData?.messages, setMessages, status, messages.length]);
+  }, [historyMessageCount, chatData, setMessages, status, messages.length]);
 
   useEffect(() => {
-    if (status === "submitted") {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.chat.history(fileId) });
+    if (!processed || processError) return;
+
+    if (processedReady) {
+      setIndexedChunks(processed.chunksCount);
+      setProcessDone(true);
+      return;
     }
-  }, [status, fileId, queryClient]);
+
+    if (indexAttemptRef.current === fileId) return;
+    indexAttemptRef.current = fileId;
+
+    let cancelled = false;
+    setProcessing(true);
+    setProcessError(null);
+
+    void (async () => {
+      try {
+        const res = await fetch(`/api/pdf/${fileId}/process`, {
+          method: "POST",
+          credentials: "include",
+        });
+        const json = await res.json().catch(() => ({}));
+        if (cancelled) return;
+
+        if (res.ok) {
+          setIndexedChunks(
+            typeof json.chunksCount === "number" ? json.chunksCount : 0
+          );
+          setProcessDone(true);
+          await queryClient.invalidateQueries({
+            queryKey: queryKeys.pdf.processed(fileId),
+          });
+        } else {
+          setProcessError(json.error || getTranslations(locale)("dashboard.chat.indexingFailed"));
+        }
+      } catch {
+        if (!cancelled) {
+          setProcessError(getTranslations(locale)("dashboard.chat.connectionError"));
+        }
+      } finally {
+        if (!cancelled) setProcessing(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [fileId, processed?.processed, processed?.chunksCount, processError, queryClient, locale]);
 
   const chatUsage = chatData?.usage;
   const questionsRemaining = chatUsage?.questionsRemaining;
   const canAskMore = chatUsage?.canAsk ?? true;
-  const displayChatError = chatLimitError ?? chatError?.message ?? null;
+  const displayChatError = chatLimitError ?? (chatError?.message
+    ? formatChatErrorMessage(chatError.message, locale)
+    : null);
 
   const lastMessage = messages[messages.length - 1];
   const assistantHasContent =
@@ -113,64 +196,17 @@ export default function PreviewClient({
   const isChatBusy = status === "submitted" || status === "streaming";
   const isThinking = isChatBusy && !assistantHasContent;
 
-  const startProcessing = useCallback(async () => {
-    if (processing) return;
-    setProcessing(true);
-    setProcessError(null);
-    try {
-      const res = await fetch(`/api/pdf/${fileId}/process`, {
-        method: "POST",
-        credentials: "include",
-      });
-      const json = await res.json().catch(() => ({}));
-      if (res.ok) {
-        if (typeof json.chunksCount === "number" && json.chunksCount === 0) {
-          setProcessError(
-            t("dashboard.chat.noExtractedText")
-          );
-          return;
-        }
-        setIndexedChunks(
-          typeof json.chunksCount === "number" ? json.chunksCount : 0
-        );
-        setProcessDone(true);
-        await queryClient.invalidateQueries({ queryKey: queryKeys.pdf.processed(fileId) });
-      } else {
-        setProcessError(json.error || t("dashboard.chat.indexingFailed"));
-      }
-    } catch {
-      setProcessError(t("dashboard.chat.connectionError"));
-    } finally {
-      setProcessing(false);
-    }
-  }, [fileId, processing, t, queryClient]);
-
-  useEffect(() => {
-    if (processed?.chunksCount) {
-      setIndexedChunks(processed.chunksCount);
-    }
-  }, [processed?.chunksCount]);
-
-  useEffect(() => {
-    if (processError) return;
-    if (processed?.processed === false && !processDone && !processing) {
-      startProcessing();
-    } else if (processed?.processed) {
-      setProcessDone(true);
-    }
-  }, [processed?.processed, processDone, processing, processError, startProcessing]);
-
-  const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
-    setNumPages(numPages);
-  };
+  const onDocumentLoadSuccess = useCallback(({ numPages: pages }: { numPages: number }) => {
+    setNumPages(pages);
+  }, []);
 
   const toggleFullscreen = useCallback(() => {
     const el = pdfViewerRef.current;
     if (!el) return;
     if (!document.fullscreenElement) {
-      el.requestFullscreen?.().then(() => setIsFullscreen(true)).catch(() => { });
+      el.requestFullscreen?.().then(() => setIsFullscreen(true)).catch(() => {});
     } else {
-      document.exitFullscreen?.().then(() => setIsFullscreen(false)).catch(() => { });
+      document.exitFullscreen?.().then(() => setIsFullscreen(false)).catch(() => {});
     }
   }, []);
 
@@ -183,7 +219,7 @@ export default function PreviewClient({
   const zoomIn = () => setScale((s) => Math.min(MAX_ZOOM, s + ZOOM_STEP));
   const zoomOut = () => setScale((s) => Math.max(MIN_ZOOM, s - ZOOM_STEP));
 
-  const chatReady = indexedChunks > 0;
+  const chatReady = processDone || indexedChunks > 0;
 
   return (
     <div className="flex h-[calc(100vh-3.5rem)] flex-col">
@@ -211,14 +247,11 @@ export default function PreviewClient({
       </header>
 
       <div className="flex flex-1 min-h-0">
-        {/* PDF Viewer - Left */}
         <div
           ref={pdfViewerRef}
           className="flex w-1/2 flex-col border-r border-border bg-muted/30"
         >
-          {/* Barre d'outils PDF en haut : pagination, zoom, plein écran */}
           <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-3 py-2">
-            {/* Pagination (gauche) */}
             <div className="flex items-center gap-1">
               {numPages > 0 && (
                 <>
@@ -248,7 +281,6 @@ export default function PreviewClient({
                 </>
               )}
             </div>
-            {/* Zoom (centre) */}
             <div className="flex items-center gap-0.5">
               <Button
                 variant="ghost"
@@ -274,7 +306,6 @@ export default function PreviewClient({
                 <ZoomIn className="h-4 w-4" />
               </Button>
             </div>
-            {/* Plein écran (droite) */}
             <div className="flex items-center">
               <Button
                 variant="ghost"
@@ -323,7 +354,6 @@ export default function PreviewClient({
           </div>
         </div>
 
-        {/* Chat Assistant - Right */}
         <div className="flex w-1/2 flex-col bg-background">
           <div className="flex flex-1 flex-col overflow-hidden">
             {chatUsage && (
@@ -337,7 +367,6 @@ export default function PreviewClient({
               </div>
             )}
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
-              {/* Bulle d'accueil Assistant */}
               <div className="flex justify-start">
                 <div className="flex max-w-[85%] flex-col gap-1">
                   <span className="text-xs font-medium text-muted-foreground">

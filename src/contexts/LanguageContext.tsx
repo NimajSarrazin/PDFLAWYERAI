@@ -53,10 +53,10 @@ export function LanguageProvider({ children, initialLocale }: { children: ReactN
 
   useEffect(() => {
     const cookieLocale = getLocaleFromCookie();
-    if (cookieLocale !== locale) {
-      setLocaleState(cookieLocale);
-    }
-  }, [locale]);
+    setLocaleState((current) =>
+      current === cookieLocale ? current : cookieLocale
+    );
+  }, []);
 
   const value = useMemo(
     () => ({ locale, setLocale, localeNames, locales }),
