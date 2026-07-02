@@ -1,22 +1,19 @@
-import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
-import {
-  streamText,
-  convertToModelMessages,
-  consumeStream,
-  type UIMessage,
-} from "ai";
+import { requireDbUser, ApiError } from "@/lib/api-auth";
 import { db } from "@/db";
 import { getIndexedChunkCount, retrieveChunks } from "@/lib/rag";
 import { buildDocumentLawyerPrompt } from "@/lib/lawyer-ai-prompt";
 import {
   getOpenRouterChatModel,
-  getOpenRouterClient,
+  createOpenRouterStreamResponse,
+  shouldAttachPdfToOpenRouter,
 } from "@/lib/openrouter";
+import { servePdf } from "@/lib/services/pdf";
 import {
   persistAssistantReply,
   persistNewUserQuestion,
   validateDocumentChatRequest,
 } from "@/lib/document-chat";
+import { convertToModelMessages, type UIMessage } from "ai";
 
 const MAX_OUTPUT_TOKENS = 4096;
 
@@ -30,11 +27,7 @@ function getTextFromUIMessage(m: UIMessage): string {
 
 export async function POST(req: Request) {
   try {
-    const { getUser } = await getKindeServerSession();
-    const user = await getUser();
-    if (!user?.id) {
-      return new Response("Unauthorized", { status: 401 });
-    }
+    const user = await requireDbUser();
 
     const body = await req.json();
     const { fileId, messages, locale } = body as {
@@ -48,7 +41,7 @@ export async function POST(req: Request) {
     }
 
     const file = await db.file.findFirst({
-      where: { id: fileId, userId: user.id },
+      where: { id: fileId, userId: user.id, deletedAt: null },
     });
     if (!file) {
       return new Response("File not found", { status: 404 });
@@ -79,41 +72,41 @@ export async function POST(req: Request) {
       return new Response("OPENROUTER_API_KEY not configured", { status: 500 });
     }
 
-    const openrouter = getOpenRouterClient();
     const chatModel = getOpenRouterChatModel();
-
     const indexedChunks = await getIndexedChunkCount(fileId);
-    if (indexedChunks === 0) {
-      return new Response(
-        "Document not indexed. Re-open the preview page to index the PDF.",
-        { status: 422 }
-      );
-    }
+    const attachPdf = shouldAttachPdfToOpenRouter(indexedChunks);
 
-    const chunks = await retrieveChunks(fileId, userQuestion);
+    const chunks =
+      indexedChunks > 0 ? await retrieveChunks(fileId, userQuestion) : [];
 
     const contextBlock = chunks
       .map((c) => `[Page ${c.pageNumber}]\n${c.content}`)
       .join("\n\n---\n\n");
 
-    const systemPrompt = buildDocumentLawyerPrompt(file.name, contextBlock, locale);
+    const systemPrompt = buildDocumentLawyerPrompt(
+      file.name,
+      contextBlock,
+      locale,
+      { openRouterPdf: attachPdf }
+    );
 
     const modelMessages = await convertToModelMessages(messages);
 
-    const result = streamText({
-      model: openrouter(chatModel),
-      system: systemPrompt,
-      messages: modelMessages,
-      maxOutputTokens: MAX_OUTPUT_TOKENS,
-      abortSignal: req.signal,
-      onError: ({ error }) => {
-        console.error("[chat] OpenRouter error:", error);
-      },
-    });
+    const pdfFile = attachPdf
+      ? await servePdf(user.id, fileId).then(({ buffer, fileName }) => ({
+          filename: fileName,
+          buffer,
+        }))
+      : undefined;
 
-    return result.toUIMessageStreamResponse({
+    return createOpenRouterStreamResponse({
+      model: chatModel,
+      messages: modelMessages,
+      system: systemPrompt,
+      maxTokens: MAX_OUTPUT_TOKENS,
       originalMessages: messages,
-      consumeSseStream: consumeStream,
+      signal: req.signal,
+      pdfFile,
       onFinish: async ({ messages: finishedMessages, isAborted }) => {
         if (isAborted) return;
         try {
@@ -125,6 +118,9 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     console.error("[chat]", err);
+    if (err instanceof ApiError) {
+      return new Response(err.message, { status: err.status });
+    }
     return new Response(
       err instanceof Error ? err.message : "Chat failed",
       { status: 500 }

@@ -258,7 +258,8 @@ Rules for this session:
 export function buildDocumentLawyerPrompt(
   fileName: string,
   contextBlock: string,
-  preferredLocale?: string
+  preferredLocale?: string,
+  options?: { openRouterPdf?: boolean }
 ): string {
   const localeInstruction =
     preferredLocale === "fr"
@@ -266,6 +267,10 @@ export function buildDocumentLawyerPrompt(
       : "Preferred UI language: English. If the user language is unclear, default to English.";
 
   if (!contextBlock) {
+    const noTextHint = options?.openRouterPdf
+      ? "The full PDF is attached to this request. OpenRouter will parse it automatically — analyze the document directly and cite page numbers when available."
+      : "The document is loaded but no extractable text was found (likely a scanned PDF or image). Inform the user clearly and explain what they can do next (e.g. provide a text-based PDF or OCR version).";
+
     return `${LAWYER_AI_SYSTEM_PROMPT}
 
 ${DOCUMENT_ANALYSIS_MODE}
@@ -274,7 +279,7 @@ ${localeInstruction}
 
 ACTIVE DOCUMENT: "${fileName}"
 
-The document is loaded but no extractable text was found (likely a scanned PDF or image). Inform the user clearly and explain what they can do next (e.g. provide a text-based PDF or OCR version).`;
+${noTextHint}`;
   }
 
   return `${LAWYER_AI_SYSTEM_PROMPT}
