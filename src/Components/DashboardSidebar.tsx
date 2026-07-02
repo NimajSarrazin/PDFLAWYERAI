@@ -84,7 +84,6 @@ export function DashboardSidebar({ user }: { user: UserInfo }) {
                 ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground hover:bg-accent hover:text-foreground"
             )}
-            aria-expanded={filesOpen ? "true" : "false"}
           >
             <FileText className="h-4 w-4 shrink-0" />
             <span className="flex-1 text-left">{t("dashboard.sidebar.myFiles")}</span>
@@ -115,7 +114,6 @@ export function DashboardSidebar({ user }: { user: UserInfo }) {
                         type="button"
                         onClick={() => toggleMonthFolder(monthKey)}
                         className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-accent/60"
-                        aria-expanded={isExpanded ? "true" : "false"}
                       >
                         <Folder className="h-3.5 w-3.5 shrink-0 text-primary" />
                         <span className="min-w-0 flex-1 truncate text-xs font-semibold text-foreground">
@@ -186,9 +184,6 @@ export function DashboardSidebar({ user }: { user: UserInfo }) {
             >
               <Icon className="h-4 w-4 shrink-0" />
               <span className="flex-1">{label}</span>
-              <span className="rounded-full bg-pink-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-pink-700 dark:bg-pink-950/50 dark:text-pink-300">
-                {t("dashboard.sidebar.soon")}
-              </span>
             </Link>
           );
         })}

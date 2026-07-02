@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 
 function stripTrailingSlash(url: string) {
   return url.replace(/\/$/, "");
@@ -48,18 +52,14 @@ const kindePostLogoutRedirectUrl = resolveKindeUrl(
   "/logout-callback"
 );
 
-// #region agent log
-if (process.env.VERCEL === "1") {
-  console.log("[kinde-config] Resolved URLs:", {
-    vercelUrl: process.env.VERCEL_URL,
-    resolvedSiteUrl: kindeSiteUrl,
-    resolvedPostLogin: kindePostLoginRedirectUrl,
-    resolvedPostLogout: kindePostLogoutRedirectUrl,
-  });
-}
-// #endregion
-
 const nextConfig: NextConfig = {
+  turbopack: {
+    root: projectRoot,
+  },
+  outputFileTracingRoot: projectRoot,
+  images: {
+    qualities: [100, 75],
+  },
   env: {
     ...(kindeSiteUrl ? { KINDE_SITE_URL: kindeSiteUrl } : {}),
     ...(kindePostLoginRedirectUrl

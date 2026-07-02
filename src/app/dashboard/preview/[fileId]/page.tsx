@@ -1,7 +1,7 @@
 import { getKindeServerSession } from "@kinde-oss/kinde-auth-nextjs/server";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import PreviewClient from "./PreviewClient";
+import PreviewClientWrapper from "./PreviewClientWrapper";
 
 export default async function PreviewPage({
   params,
@@ -19,11 +19,10 @@ export default async function PreviewPage({
   });
   if (!file) redirect("/dashboard");
 
-  // Serve PDF via same-origin API to avoid CORS (Supabase URLs often block cross-origin in the browser).
   const pdfUrl = `/api/files/${file.id}/pdf`;
 
   return (
-    <PreviewClient
+    <PreviewClientWrapper
       fileId={file.id}
       fileName={file.name}
       pdfUrl={pdfUrl}
